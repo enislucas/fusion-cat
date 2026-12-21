@@ -1138,7 +1138,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = O; else r.
     const m = ses.filter(s => s.kind !== 'live').length, l = ses.length - m, say = (k, w) => (k ? `${k} ${w}${k > 1 ? 's' : ''}` : ''), what = [say(m, 'finished mock'), say(l, 'live round'), un.length ? `${un.length} unfinished` : ''].filter(Boolean).join(', ');
     card = document.createElement('div'); card.id = 'hubask'; card.className = 'noprint'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); card.setAttribute('aria-label', 'Is this your work?'); card.style.cssText = 'position:fixed;inset:0;z-index:99;background:rgba(20,26,40,.55);display:grid;place-items:center;padding:16px';
     card.innerHTML = `<div style="background:#fff;color:#1d2433;border-radius:14px;padding:20px 24px;max-width:460px;font-size:16px;line-height:1.5"><b style="font-size:19px">Is this your work?</b><div>There is already Fusion work in this browser: ${what}.</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button type="button" data-mine="1">Yes, it is mine: add it to my account</button><button type="button" data-mine="" class="ghost">No, somebody else made it</button></div></div>`;
-    card.querySelectorAll('button').forEach(b => { b.onclick = async () => { card.querySelectorAll('button').forEach(x => { x.disabled = true; }); if (!b.dataset.mine) await leaveOut(); set({ own: true }); card.remove(); card = null; cover(false); status('connecting'); sync(); }; });
+    card.querySelectorAll('button').forEach(b => { b.onclick = async () => { card.querySelectorAll('button').forEach(x => { x.disabled = true; }); if (!b.dataset.mine) await leaveOut(); set({ own: true }); card.remove(); card = null; cover(false); status('connecting'); sync().then(flush); }; });
     document.body.append(card); cover(true); card.querySelector('button').focus(); return false;
   }
   const cover = on => { [...document.body.children].forEach(e => { if (e !== card) e.inert = on; }); }; // nothing behind it can be opened: an old mock that is open would save itself again
@@ -1182,7 +1182,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = O; else r.
     const k = `${me()}:${a.sid}:${String(a.q).padStart(2, '0')}`; await idb.put('out:' + k, { ...a, id: `${Date.now()}-${Math.random()}` }); await idb.del('bad:' + k); flush();
   }
   async function flush() {
-    if (!key()) return; if (flushing) { more = true; return; } flushing = true; clearTimeout(flushT); let did = false;
+    if (!key() || get().own === false) return; if (flushing) { more = true; return; } /* first the question whose work it is */ flushing = true; clearTimeout(flushT); let did = false;
     try {
       do {
         more = false; let fail = null;
@@ -1198,10 +1198,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = O; else r.
     finally { flushing = false; }
   }
   const qs = p => idb.keys(p).then(k => k.map(x => +x.split(':').pop())), waiting = sid => qs(`out:${me()}:${sid}:`), refused = sid => qs(`bad:${me()}:${sid}:`);
-  async function marks(sid) { try { const r = await call(`/marks?sid=${encodeURIComponent(sid)}`); if (r.status === 200) { if (state === 'offline') push(); else if (page && ready && !busy && (r.j.rev || 0) > rev && Date.now() - pulled > 3000) pull().then(x => { if (x) push(); }).catch(lost); return r.j; } } catch (e) { lost(e); } return null; }
+  async function marks(sid) { if (get().own === false) return null; try { const r = await call(`/marks?sid=${encodeURIComponent(sid)}`); if (r.status === 200) { if (state === 'offline') push(); else if (page && ready && !busy && (r.j.rev || 0) > rev && Date.now() - pulled > 3000) pull().then(x => { if (x) push(); }).catch(lost); return r.j; } } catch (e) { lost(e); } return null; }
   async function photo(sid, q, i) { try { const r = await call(`/photo?sid=${encodeURIComponent(sid)}&q=${q}&i=${i}`, { timeout: 30000 }); return r.status === 200 ? r.j.data : null; } catch (e) { return null; } }
 
-  async function read(b) { const r = await call('/read', { method: 'POST', body: b, timeout: 45000 }); if (r.status !== 200) throw new Error('hub ' + r.status); return r.j.answers; } // the answers written on the photo, one per part (null: not there)
+  const pageId = Math.random().toString(36).slice(2, 12);
+  async function read(b) { const r = await call('/read', { method: 'POST', body: { ...b, page: pageId }, timeout: 45000 }); if (r.status !== 200) throw new Error('hub ' + r.status); return r.j.answers; } // the answers written on the photo, one per part (null: not there)
 
   /* ---------- a photo of the working: smaller and JPEG (about 150 to 300 KB, never above 1.4 MB) ---------- */
   function shrink(file, max = 1600) {
@@ -1638,7 +1639,7 @@ async function submitOpen(k, s, i, again) { // an answer, new or changed, to the
   if (!again && !toSend(s, i)) return; const h = hashQ(s, i), text = s.text[i] || '', sig = s.phs[i] || '', ts = s.ts[i] = s.ts[i] || FusionHub.now(), photos = await openPhotos(s, i, !(s.from || {})[i]);
   await FusionHub.answer({ sid: s.sid, mock: k, q: i + 1, text, photos, sig, ts }); s.sent[i] = h; s.sts[i] = ts; keepOpen(k, s);
 }
-const missing = {};
+const missing = {}, rested = (s, i) => FusionHub.now() - (s.ts[i] || 0) > 20e3; // she may still be typing it on another device
 async function healOpen(k, s, marks, out) { // what the marker should have and has not: an upload that died on another device, or a photo only this device holds (out: what still waits here)
   for (let i = 0; i < N30; i++) { if (s.sent[i] == null || out.includes(i + 1)) continue; const m = marks[i + 1], id = `${s.sid}:${i}`, lost = !m || (m.ts >= 0 && m.ts < (s.sts[i] || 0)); if (!lost && !(m && m.want)) { delete missing[id]; continue; }
     const x = missing[id] = missing[id] || { from: Date.now(), last: 0 }; if (Date.now() - x.from < 8000 || Date.now() - x.last < 30e3) continue; x.last = Date.now();
@@ -1681,7 +1682,7 @@ function mockOpen(k, at) {
       <div class="row">${toolBtn}${s.at < 29 ? '<button class="ghost" id="fin">Finish the exam</button>' : ''}<button class="ghost" id="out">Stop for now</button></div></div></div>`, !!it.ctxHtml);
     paintBar(); thumbs();
     document.onvisibilitychange = () => { if (document.hidden) { s.secs[s.at] += Math.min(600, (Date.now() - t0) / 1000); keep(); } t0 = Date.now(); };
-    let n = 0; tick = setInterval(async () => { const c = $('#clock'); if (c) c.textContent = hms(total()); if (n++ % 4 === 0 && !document.hidden) { const out = await FusionHub.waiting(s.sid).catch(() => []), r = await FusionHub.marks(s.sid); if (r && $('#ans')) { M = r.marks; paintBar(); for (let i = 0; i < N30; i++) if (i !== s.at && !pend[i] && toSend(s, i)) submit(i); /* text and photo came together from two devices */ healOpen(k, s, M, out).catch(console.error); if (s.ph[s.at] && $('#thumbs') && !$('#thumbs img') && !pend[s.at]) thumbs(); } } }, 1000);
+    let n = 0; tick = setInterval(async () => { const c = $('#clock'); if (c) c.textContent = hms(total()); if (n++ % 4 === 0 && !document.hidden) { const out = await FusionHub.waiting(s.sid).catch(() => []), r = await FusionHub.marks(s.sid); if (r && $('#ans')) { M = r.marks; paintBar(); for (let i = 0; i < N30; i++) if (i !== s.at && !pend[i] && toSend(s, i) && rested(s, i)) submit(i); /* text and photo came together from two devices */ healOpen(k, s, M, out).catch(console.error); if (s.ph[s.at] && $('#thumbs') && !$('#thumbs img') && !pend[s.at]) thumbs(); } } }, 1000);
     $('#ans').oninput = e => { s.text[s.at] = e.target.value; edited(s.at, 'tt'); paintBar(); clearTimeout(typing); typing = setTimeout(keep, 800); };
     $('#phin').onchange = e => { const fs = [...e.target.files], i = s.at; e.target.value = ''; if (!fs.length) return; const box = $('#thumbs'); box.insertAdjacentHTML('beforeend', '<span class="mut small">Adding your photo…</span>');
       photos(i, async a => { for (const f of fs.slice(0, Math.max(0, 3 - a.length))) { try { a.push(await FusionHub.shrink(f)); } catch (x) { alert('This file is not a photo Fusion can read. Try a JPG or PNG.'); } } return a; }); };
@@ -1848,10 +1849,10 @@ function printPapers(ks, withKey) {
 const qs = new URLSearchParams(location.search);
 window.addEventListener('hashchange', () => location.reload());
 const back = location.hash.match(/[#&]l=([A-Z0-9]+)\.([A-D-]{30})(?![A-D-])/); if (back) history.replaceState(null, '', location.pathname + location.search);
-FusionHub.start({ get: () => store.get(), fit, set: v => store.set(v) || shorter(v), changed: () => { if (atHome) home(true); else if (onRemote) onRemote(); } });
+FusionHub.start({ get: () => store.get(), fit, set: v => store.set(v) || shorter(v), changed: () => { if (atHome) { const y = window.scrollY; home(true); window.scrollTo(0, y); } else if (onRemote) onRemote(); } });
 let healing = false; setInterval(async () => { // the start page too: an answer or photo that only this device has goes to the marker
   if (!atHome || healing || document.hidden || !FusionHub.key()) return; healing = true;
-  try { for (const [k, s] of Object.entries(store.get().openQ || {})) { const out = await FusionHub.waiting(s.sid).catch(() => []), r = await FusionHub.marks(s.sid); if (!r || !atHome) break; for (let i = 0; i < N30; i++) if (toSend(s, i) && !out.includes(i + 1)) await submitOpen(k, s, i); await healOpen(k, s, r.marks, out); } } catch (e) { console.error(e); } finally { healing = false; }
+  try { for (const [k, s] of Object.entries(store.get().openQ || {})) { const out = await FusionHub.waiting(s.sid).catch(() => []), r = await FusionHub.marks(s.sid); const there = () => atHome && ((store.get().openQ || {})[k] || {}).sid === s.sid; if (!r || !there()) break; for (let i = 0; i < N30; i++) if (toSend(s, i) && rested(s, i) && !out.includes(i + 1) && there()) await submitOpen(k, s, i); if (there()) await healOpen(k, s, r.marks, out); } } catch (e) { console.error(e); } finally { healing = false; }
 }, 5000);
 if (back && papers()[back[1]]) paperForm(back[1], back[2]);
 else if (qs.get('print')) printPapers(qs.get('print').toUpperCase().split(''), qs.get('key') === '1'); else home();
