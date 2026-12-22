@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Fusion · Causal Analysis Techniques</title>
 <style>
-:root{--ink:#1d2433;--mut:#5d6677;--line:#e0e4ea;--bg:#f5f6f8;--card:#fff;--acc:#3454d1;--ok:#1d8a4a;--bad:#c0392b;--warn:#fbeaea;--good:#e4f3ea}
+:root{--ink:#24221f;--mut:#6b655c;--line:#e8e2d8;--bg:#ece7de;--card:#fbf9f5;--acc:#8b6b4a;--ok:#4d7c5a;--bad:#b4573f;--warn:#f2e8e0;--good:#e2eadb;--edge:#dcd5c9}
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.55 system-ui,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}
 main{max-width:900px;margin:0 auto;padding:20px 16px 90px} main.wide{max-width:1380px}
@@ -15,59 +15,110 @@ h1{font-size:28px;margin:6px 0 2px;letter-spacing:-.3px} h2{font-size:19px;margi
 p{margin:0 0 10px} .mut{color:var(--mut)} .small{font-size:13.5px}
 button,.btn{font:inherit;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:8px;padding:9px 18px;cursor:pointer;text-decoration:none;display:inline-block}
 button.ghost,.btn.ghost{background:#fff;color:var(--acc)} button:disabled{opacity:.45;cursor:default}
-button:focus-visible,a:focus-visible,summary:focus-visible,.opt:focus-visible{outline:3px solid #9db0f5;outline-offset:2px}
+button:focus-visible,a:focus-visible,summary:focus-visible,.opt:focus-visible{outline:3px solid #c8ad8c;outline-offset:2px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
-a{color:var(--acc)} code{font:14.5px/1.4 Consolas,"SF Mono",Menlo,monospace;background:#eef0f5;border-radius:4px;padding:1px 4px;overflow-wrap:anywhere}
+a{color:var(--acc)} code{font:14.5px/1.4 Consolas,"SF Mono",Menlo,monospace;background:#efe9df;border-radius:4px;padding:1px 4px;overflow-wrap:anywhere}
 /* output tables and figures */
 .spss{margin:10px 0 14px}.spss .ti{font-weight:600;font-size:14.5px}.spss .su{font-size:13px;color:var(--mut)}.spss .scr{overflow-x:auto}.spss .no{font-size:12.5px;color:var(--mut)}
 .spss table{border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums;margin:3px 0;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);background:#fff}
 .spss th{font-weight:600;padding:3px 8px;text-align:right;border-bottom:1px solid var(--ink);vertical-align:bottom;max-width:110px}.spss th.l,.spss td.l{text-align:left}
 .spss td{padding:2px 8px;text-align:right;white-space:nowrap}.spss td.l{white-space:normal}
-.blur{display:inline-block;min-width:34px;background:#c9cfdb;border-radius:3px;filter:blur(1.5px)}
+.blur{display:inline-block;min-width:34px;background:#d9d1c4;border-radius:3px;filter:blur(1.5px)}
 svg.fig{display:block;width:100%;max-width:700px;height:auto;margin:8px auto}svg.fig.small{max-width:430px}
 /* question */
-.two{display:block}.study .tag{display:inline-block;font-size:12.5px;font-weight:600;color:var(--acc);background:#eef2ff;border-radius:20px;padding:1px 10px;margin-bottom:8px}
+.two{display:block}.study .tag{display:inline-block;font-size:12.5px;font-weight:600;color:var(--acc);background:#f2ebe1;border-radius:20px;padding:1px 10px;margin-bottom:8px}
 .qtext{font-size:17px;margin:6px 0 12px}
-.opt{display:flex;gap:10px;width:100%;text-align:left;background:#fff;color:var(--ink);border:1.5px solid #c8cedb;border-radius:10px;padding:10px 12px;margin:8px 0;align-items:flex-start;cursor:pointer}
-.opt b.k{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid #9aa3b5;display:grid;place-items:center;font-size:14px}
-.opt.sel{border-color:var(--acc);background:#eef2ff}.opt.sel b.k{background:var(--acc);border-color:var(--acc);color:#fff}
+.opt{display:flex;gap:10px;width:100%;text-align:left;background:#fff;color:var(--ink);border:1.5px solid #dcd5c9;border-radius:10px;padding:10px 12px;margin:8px 0;align-items:flex-start;cursor:pointer}
+.opt b.k{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid #b8b0a3;display:grid;place-items:center;font-size:14px}
+.opt.sel{border-color:var(--acc);background:#f2ebe1}.opt.sel b.k{background:var(--acc);border-color:var(--acc);color:#fff}
 .opt.right{border-color:var(--ok);background:var(--good)}.opt.right b.k{background:var(--ok);border-color:var(--ok);color:#fff}
 .opt.wrong{border-color:var(--bad);background:var(--warn)}.opt.wrong b.k{background:var(--bad);border-color:var(--bad);color:#fff}
 div.opt{cursor:default}.opt .why{display:block;color:var(--mut);font-size:14px;margin-top:2px}
 .sure{margin-top:10px}.sure button{padding:5px 14px;margin:0 6px 0 0}
-.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px}.nums button{padding:5px 0;background:#fff;color:var(--ink);border-color:#c8cedb;font-size:14px}.nums button.a{background:#dfe6ff;border-color:var(--acc)}.nums button.f{box-shadow:inset 0 -4px 0 #e0a100}.nums button.c{outline:2.5px solid var(--ink)}
-.nums button.mw{background:#e3e6ee;border-color:#a9b0c0;color:#555}.nums button.mg,.mk.mg{background:#2e9d5b;border-color:#2e9d5b;color:#fff}.nums button.mo,.mk.mo{background:#e08e0b;border-color:#e08e0b;color:#fff}.nums button.mr,.mk.mr{background:#d64545;border-color:#d64545;color:#fff}.mk.mw{background:#a9b0c0;color:#fff}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px}.nums button{padding:5px 0;background:#fff;color:var(--ink);border-color:#dcd5c9;font-size:14px}.nums button.a{background:#ebdfcf;border-color:var(--acc)}.nums button.f{box-shadow:inset 0 -4px 0 #c9a14a}.nums button.c{outline:2.5px solid var(--ink)}
+.nums button.mw{background:#e8e2d8;border-color:#b8b0a3;color:#6b655c}.nums button.mg,.mk.mg{background:#5a8f68;border-color:#5a8f68;color:#fff}.nums button.mo,.mk.mo{background:#cc8a35;border-color:#cc8a35;color:#fff}.nums button.mr,.mk.mr{background:#c25e4a;border-color:#c25e4a;color:#fff}.mk.mw{background:#b8b0a3;color:#fff}
 .nums button.pv{background-image:radial-gradient(circle at 82% 22%,#fff 0 2.5px,transparent 3px)}.mk{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 12px;vertical-align:-1px}.legend i:first-child{margin-left:0}
-.hubchip{position:fixed;top:8px;right:10px;font-size:12px;padding:3px 10px;border-radius:12px;background:#e7f4ec;color:#1d5c36;z-index:50}.hubchip.off{background:#f1f1f1;color:#666}
-.ansbox{width:100%;min-height:150px;font:inherit;padding:10px;border:1px solid #c8cedb;border-radius:8px;box-sizing:border-box;resize:vertical}.yours{white-space:pre-wrap;background:#f6f7fb;padding:8px 10px;border-radius:6px}
-.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.thumbs .th{position:relative}.thumbs img{height:84px;border-radius:6px;border:1px solid #ccd;display:block}.thumbs .x{position:absolute;top:-8px;right:-8px;padding:0 7px;border-radius:50%;font-size:13px;line-height:20px}
-#game{display:block;margin:10px auto 0;background:#f4f6fb;border-radius:10px;touch-action:manipulation;max-width:100%;cursor:pointer}
+.hubchip{position:fixed;top:8px;right:10px;font-size:12px;padding:3px 10px;border-radius:12px;background:#e9eee3;color:#3f6b4b;z-index:50}.hubchip.off{background:#ece7de;color:#6b655c}
+.ansbox{width:100%;min-height:150px;font:inherit;padding:10px;border:1px solid #dcd5c9;border-radius:8px;box-sizing:border-box;resize:vertical}.yours{white-space:pre-wrap;background:#f4f0e9;padding:8px 10px;border-radius:6px}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.thumbs .th{position:relative}.thumbs img{height:84px;border-radius:6px;border:1px solid #e2dbcf;display:block}.thumbs .x{position:absolute;top:-8px;right:-8px;padding:0 7px;border-radius:50%;font-size:13px;line-height:20px}
+#game{display:block;margin:10px auto 0;background:#f4f0e9;border-radius:10px;touch-action:manipulation;max-width:100%;cursor:pointer}
 @media print{.hubchip{display:none}}
 /* results */
 .band{position:relative;height:30px;border-radius:6px;background:linear-gradient(90deg,var(--warn) 0 66.67%,var(--good) 66.67% 100%);margin:8px 0 2px}
-.band .rng{position:absolute;top:7px;height:16px;background:rgba(52,84,209,.35);border-radius:8px;transition:all .45s ease}.band .mid{position:absolute;top:3px;width:3px;height:24px;background:var(--acc);border-radius:2px;transition:left .45s ease}.band .pass{position:absolute;left:66.67%;top:0;bottom:0;border-left:1.5px dashed #777}
+.band .rng{position:absolute;top:7px;height:16px;background:rgba(139,107,74,.36);border-radius:8px;transition:all .45s ease}.band .mid{position:absolute;top:3px;width:3px;height:24px;background:var(--acc);border-radius:2px;transition:left .45s ease}.band .pass{position:absolute;left:66.67%;top:0;bottom:0;border-left:1.5px dashed #a39b8f}
 .ticks{position:relative;height:18px;font-size:12px;color:var(--mut)}.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}.ticks span:first-child{transform:none}.ticks span:last-child{transform:translateX(-100%)}
 table.tp{border-collapse:collapse;width:100%} table.tp td,table.tp th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
-.meter{position:relative;height:9px;background:#edf0f4;border-radius:4px;overflow:hidden;min-width:80px}.meter i{display:block;height:100%;background:var(--acc)}
-.sol{background:#f7f8fb;border-radius:8px;padding:10px 12px;margin-top:10px;overflow-wrap:anywhere}
+.meter{position:relative;height:9px;background:#e6dfd4;border-radius:4px;overflow:hidden;min-width:80px}.meter i{display:block;height:100%;background:var(--acc)}
+.sol{background:#f4f0e9;border-radius:8px;padding:10px 12px;margin-top:10px;overflow-wrap:anywhere}
 .ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}.done{color:var(--ok);font-weight:600}
 details summary{cursor:pointer;color:var(--acc)} .lvl{font-size:13px;color:var(--mut);white-space:nowrap}
-.sendbox{background:#eef2ff;border-radius:10px;padding:12px 14px;margin-top:12px}.sendbox ol{margin:6px 0 0;padding-left:22px}
-.note{background:#fff8e6;border:1px solid #f0dca6;border-radius:10px;padding:10px 14px;margin:10px 0}
+.sendbox{background:#f2ebe1;border-radius:10px;padding:12px 14px;margin-top:12px}.sendbox ol{margin:6px 0 0;padding-left:22px}
+.note{background:#f5eee2;border:1px solid transparent;border-radius:10px;padding:10px 14px;margin:10px 0}
 .slip{border-left:4px solid var(--acc);padding:2px 0 2px 12px;margin:10px 0}
 .thumbs img{height:84px;margin:6px 6px 0 0;border-radius:6px;border:1px solid var(--line)}
 .letters{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:4px 18px}.letters div{display:flex;align-items:center;gap:5px;border-bottom:1px solid var(--line);padding:4px 0}.letters b{width:28px}
-.letters button{padding:2px 0;width:32px;background:#fff;color:var(--ink);border-color:#c8cedb}.letters button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-.consent{background:#f7f8fb;border-radius:10px}.timer{font-variant-numeric:tabular-nums}
-select{font:inherit;padding:6px 8px;border:1px solid #b7bfcc;border-radius:6px;max-width:100%;background:#fff}
-dialog{border:none;border-radius:12px;padding:18px 20px;max-width:820px;width:calc(100% - 24px);max-height:88vh;overflow:auto;box-shadow:0 12px 50px rgba(0,0,0,.3)} dialog::backdrop{background:rgba(20,26,40,.45)}
+.letters button{padding:2px 0;width:32px;background:#fff;color:var(--ink);border-color:#dcd5c9}.letters button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.consent{background:#f4f0e9;border-radius:10px}.timer{font-variant-numeric:tabular-nums}
+select{font:inherit;padding:6px 8px;border:1px solid #dcd5c9;border-radius:6px;max-width:100%;background:#fff}
+dialog{border:none;border-radius:12px;padding:18px 20px;max-width:820px;width:calc(100% - 24px);max-height:88vh;overflow:auto;box-shadow:0 12px 50px rgba(60,45,30,.22)} dialog::backdrop{background:rgba(45,38,30,.38)}
 .fx{font-size:15.5px;margin:3px 0}.md h1,.md h2,.md h3{font-size:17px;margin:14px 0 4px}.md p{margin:0 0 8px}
 @media (min-width:1150px){.two.has{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(400px,1fr);gap:14px;align-items:start}.two.has .study{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}}
 @media (max-width:560px){main{padding:12px 10px 80px}.card{padding:14px 14px}.spss td,.spss th{padding:2px 6px}h1{font-size:24px}.ex{display:none}.lvl{white-space:normal}.meter{min-width:50px}table.tp td,table.tp th{padding:6px 5px}.opt{padding:9px 10px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-@media print{@page{size:A4;margin:14mm 13mm}body{background:#fff;font-size:11.2pt;line-height:1.42}main{max-width:none;padding:0}.noprint{display:none!important}.card{border:none;padding:0 0 8px;margin:0}.pb{break-before:page}.pq{break-inside:avoid;margin:0 0 13px}.pq .po{margin:2px 0 2px 22px}.pstudy{border-top:2px solid var(--ink);padding-top:6px;margin-top:12px}.pstudy,.keep{break-inside:avoid}.spss,svg.fig{break-inside:avoid}.spss table{font-size:8.6pt}.spss td,.spss th{padding:1.2px 5px}svg.fig{max-width:560px}svg.fig.small{max-width:330px}h1{font-size:19pt}.as td{border:1px solid #888;padding:3.2px 9px;text-align:center}.as{border-collapse:collapse}}
+@media print{@page{size:A4;margin:14mm 13mm}body{background:#fff;font-size:11.2pt;line-height:1.42}main{max-width:none;padding:0}.noprint{display:none!important}.card{border:none;padding:0 0 8px;margin:0}.pb{break-before:page}.pq{break-inside:avoid;margin:0 0 13px}.pq .po{margin:2px 0 2px 22px}.pstudy{border-top:2px solid var(--ink);padding-top:6px;margin-top:12px}.pstudy,.keep{break-inside:avoid}.spss,svg.fig{break-inside:avoid}.spss table{font-size:8.6pt}.spss td,.spss th{padding:1.2px 5px}svg.fig{max-width:560px}svg.fig.small{max-width:330px}h1{font-size:19pt}.as td{border:1px solid #a39b8f;padding:3.2px 9px;text-align:center}.as{border-collapse:collapse}}
 .as td{border:1px solid #aab;padding:4px 10px;text-align:center}.as{border-collapse:collapse}.pq{margin:0 0 16px}.pq .po{margin:3px 0 3px 22px}
+@media screen{
+body{font:16px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--ink)}
+main{padding-top:48px}
+h1{font-size:36px;font-weight:650;letter-spacing:-.028em;line-height:1.12;margin:0 0 8px}h1 .mut{font-weight:400!important}
+h2{font-size:20px;font-weight:600;letter-spacing:-.015em;line-height:1.3;margin:0 0 10px}h3{font-weight:600;letter-spacing:-.01em}
+.lead{font-size:17px;color:var(--mut);margin:0 0 26px;max-width:640px}
+.card{background:var(--card);border:0;border-radius:22px;padding:26px 28px;margin:16px 0;box-shadow:0 1px 2px rgba(60,45,30,.05),0 14px 34px -20px rgba(60,45,30,.28)}
+.card.sticky{background:rgba(251,249,245,.9);-webkit-backdrop-filter:saturate(1.3) blur(16px);backdrop-filter:saturate(1.3) blur(16px);padding:16px 24px}
+.small{font-size:14px}.mut{color:var(--mut)}
+button,.btn{font-weight:500;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:999px;padding:10px 22px;transition:background .18s,border-color .18s,opacity .18s}
+button:hover:not(:disabled),.btn:hover{background:#000;border-color:#000}
+button.ghost,.btn.ghost{background:transparent;color:var(--ink);border-color:rgba(36,34,31,.17)}
+button.ghost:hover:not(:disabled),.btn.ghost:hover{background:rgba(36,34,31,.05);border-color:rgba(36,34,31,.25)}
+.row{gap:12px;margin-top:18px}
+.row.sub{margin-top:8px;gap:2px}.row.sub button.ghost,.row.sub .btn.ghost{border-color:transparent;color:var(--mut);padding:8px 14px}.row.sub button.ghost:hover{color:var(--ink)}
+input.t,input.cell,select,.ansbox,textarea{background:#fff;border:1px solid var(--edge);border-radius:12px;color:var(--ink)}input.t{padding:9px 12px}input.cell{border-radius:10px;padding:6px 5px}.ansbox{border-radius:16px;padding:14px 16px}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(139,107,74,.16)}
+::placeholder{color:#aaa397}
+.step{border-top:1px solid var(--line);padding:16px 0 6px}
+.hint{font-size:13.5px;margin-top:4px}
+.band{height:26px;border-radius:13px}.band .rng{top:6px;height:14px;border-radius:7px}.band .mid{top:2px;height:22px;background:var(--ink)}
+.ticks{font-size:12px;color:var(--mut)}
+.meter{height:6px;border-radius:99px;background:#e6dfd4}.meter i{border-radius:99px}
+table.tp th{font-weight:500;color:var(--mut);font-size:13.5px}table.tp td,table.tp th{border-bottom:1px solid var(--line);padding:9px 8px}table.tp tr:last-child td{border-bottom:0}
+.sol{background:#f4f0e9;border-radius:16px;padding:14px 18px}
+.sendbox{border-radius:16px;padding:14px 18px}
+.consent{border-radius:16px}
+.notice{background:#eef1e7}
+.note{border-radius:14px;padding:12px 16px}
+.slip{border-left:2px solid var(--acc);padding-left:14px}
+.wnote{background:#f5eee4;border-left:0;border-radius:14px;padding:12px 16px}
+.phbtn{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(36,34,31,.17);color:var(--ink);background:transparent;border-radius:999px;padding:8px 18px;font-size:15px;font-weight:500}
+.phbtn:hover{background:rgba(36,34,31,.05)}.phbtn svg,.btn svg{flex:none}label.btn{display:inline-flex;align-items:center;gap:8px}
+.thq img,.thumbs img{border-radius:12px;border:0;box-shadow:0 1px 3px rgba(60,45,30,.18)}
+.hubchip{top:14px;right:16px;padding:6px 14px;border-radius:999px;background:rgba(251,249,245,.85);color:var(--ok);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 1px 3px rgba(60,45,30,.12);font-size:12.5px;font-weight:500}.hubchip.off{background:rgba(251,249,245,.85);color:var(--mut)}
+details summary{color:var(--ink);font-weight:500}
+details.foot{margin-top:6px;font-size:14px}details.foot summary{color:var(--mut);font-weight:400;padding:4px 0}details.foot[open]{background:var(--card);border-radius:18px;padding:12px 18px}
+.done{font-weight:500;font-size:15px;margin-left:6px}
+.lvl{font-size:13.5px}
+.opt{border:1px solid var(--edge);border-radius:14px;padding:12px 14px}.opt b.k{border-width:1px}
+.opt.sel{background:#f6efe5}
+.nums button{border-radius:10px;font-weight:500}.letters button{border-radius:8px}
+.study .tag{background:#f2ebe1}
+dialog{border-radius:22px;background:var(--card)}
+.big{font-size:60px;font-weight:650;letter-spacing:-.035em;line-height:1;margin:4px 0 10px}
+.eyebrow{font-size:14px;color:var(--mut);margin-bottom:6px}
+.feel{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.feel .lbl{margin-right:6px}
+input[type=radio],input[type=checkbox]{accent-color:var(--ink)}
+}
+/* the study figures were drawn in the old blue: shown in the sand palette */
+svg [fill="#3454d1"]{fill:#8b6b4a}svg [stroke="#3454d1"]{stroke:#8b6b4a}svg [fill="#eef2ff"]{fill:#f5eee4}svg [fill="#1d2433"]{fill:#24221f}svg [stroke="#1d2433"]{stroke:#24221f}svg [fill="#8a93a5"]{fill:#a39b8f}svg [stroke="#8a93a5"]{stroke:#a39b8f}svg [stroke="#9aa3b5"]{stroke:#b8b0a3}svg [stroke="#1d8a4a"]{stroke:#4d7c5a}svg [fill="#fbe9c8"]{fill:#f3e3c8}
 </style>
 </head>
 <body>
@@ -178,37 +229,37 @@ function pathFigure(nodes, arrows, corrs, { w = 700, h = 330, res = [], up: tops
   const BW = 118, BH = 46, edge = (p, q) => { const dx = q.x - p.x, dy = q.y - p.y, s = Math.min(dx ? (BW / 2 + 3) / Math.abs(dx) : 9, dy ? (BH / 2 + 3) / Math.abs(dy) : 9); return { x: p.x + dx * s, y: p.y + dy * s }; };
   let g = ''; const txt = [];
   for (const a of arrows) { const p = nodes[a.a], q = nodes[a.b], s = edge(p, q), e = edge(q, p), k = a.pos ?? 0.45, mx = s.x + (e.x - s.x) * k, my = s.y + (e.y - s.y) * k;
-    g += `<line x1="${s.x.toFixed(1)}" y1="${s.y.toFixed(1)}" x2="${e.x.toFixed(1)}" y2="${e.y.toFixed(1)}" stroke="#1d2433" stroke-width="1.7"${a.ns ? ' stroke-dasharray="6 5"' : ''} marker-end="url(#ah)"/>`;
+    g += `<line x1="${s.x.toFixed(1)}" y1="${s.y.toFixed(1)}" x2="${e.x.toFixed(1)}" y2="${e.y.toFixed(1)}" stroke="#24221f" stroke-width="1.7"${a.ns ? ' stroke-dasharray="6 5"' : ''} marker-end="url(#ah)"/>`;
     if (a.v !== undefined) { const t = typeof a.v === 'number' ? f(a.v, 2) : a.v; g += `<rect x="${(mx - 21).toFixed(1)}" y="${(my - 12).toFixed(1)}" width="42" height="23" fill="#fff"/><text x="${mx.toFixed(1)}" y="${(my + 5.5).toFixed(1)}" text-anchor="middle" font-size="16" font-weight="600">${t}</text>`; }
     txt.push(`${a.a} -> ${a.b}${a.v !== undefined ? ' = ' + a.v : ''}${a.ns ? ' (n.s.)' : ''}`); }
   for (const c of corrs || []) { const p = nodes[c.a], q = nodes[c.b], x = p.x - BW / 2 - 3, cx = x - 46, my = (p.y + q.y) / 2;
-    g += `<path d="M ${x} ${p.y} Q ${cx} ${my} ${x} ${q.y}" fill="none" stroke="#1d2433" stroke-width="1.6" marker-end="url(#ah)" marker-start="url(#ah)"/><rect x="${cx + 4}" y="${my - 12}" width="40" height="23" fill="#fff"/><text x="${cx + 24}" y="${my + 5.5}" text-anchor="middle" font-size="16" font-weight="600">${f(c.v, 2)}</text>`;
+    g += `<path d="M ${x} ${p.y} Q ${cx} ${my} ${x} ${q.y}" fill="none" stroke="#24221f" stroke-width="1.6" marker-end="url(#ah)" marker-start="url(#ah)"/><rect x="${cx + 4}" y="${my - 12}" width="40" height="23" fill="#fff"/><text x="${cx + 24}" y="${my + 5.5}" text-anchor="middle" font-size="16" font-weight="600">${f(c.v, 2)}</text>`;
     txt.push(`${c.a} <-> ${c.b} = ${c.v}`); }
-  for (const r of res) { const n = nodes[r], up = n.y < h / 2 || tops.includes(r), y1 = up ? n.y - BH / 2 - 26 : n.y + BH / 2 + 26, y2 = up ? n.y - BH / 2 - 3 : n.y + BH / 2 + 3; g += `<line x1="${n.x + 34}" y1="${y1}" x2="${n.x + 34}" y2="${y2}" stroke="#8a93a5" stroke-width="1.4" marker-end="url(#ag)"/>`; }
+  for (const r of res) { const n = nodes[r], up = n.y < h / 2 || tops.includes(r), y1 = up ? n.y - BH / 2 - 26 : n.y + BH / 2 + 26, y2 = up ? n.y - BH / 2 - 3 : n.y + BH / 2 + 3; g += `<line x1="${n.x + 34}" y1="${y1}" x2="${n.x + 34}" y2="${y2}" stroke="#a39b8f" stroke-width="1.4" marker-end="url(#ag)"/>`; }
   for (const k in nodes) { const n = nodes[k], words = n.t.split(' '); let l1 = n.t, l2 = ''; if (n.t.length > 15) { let i = 1; while (i < words.length - 1 && words.slice(0, i + 1).join(' ').length <= 15) i++; l1 = words.slice(0, i).join(' '); l2 = words.slice(i).join(' '); }
     const tag = k.replace(/(\d)/, '<tspan dy="4" font-size="11">$1</tspan>'), lines = l2 ? 3 : 2;
-    g += `<rect x="${n.x - BW / 2}" y="${n.y - BH / 2 - (l2 ? 5 : 0)}" width="${BW}" height="${BH + (l2 ? 10 : 0)}" rx="6" fill="#eef2ff" stroke="#3454d1" stroke-width="1.3"/>` +
+    g += `<rect x="${n.x - BW / 2}" y="${n.y - BH / 2 - (l2 ? 5 : 0)}" width="${BW}" height="${BH + (l2 ? 10 : 0)}" rx="6" fill="#f5eee4" stroke="#8b6b4a" stroke-width="1.3"/>` +
       (l2 ? `<text x="${n.x}" y="${n.y - 11}" text-anchor="middle" font-size="14">${esc(l1)}</text><text x="${n.x}" y="${n.y + 5}" text-anchor="middle" font-size="14">${esc(l2)}</text><text x="${n.x}" y="${n.y + 21}" text-anchor="middle" font-size="14" font-style="italic">${tag}</text>`
         : `<text x="${n.x}" y="${n.y - 3}" text-anchor="middle" font-size="14.5">${esc(l1)}</text><text x="${n.x}" y="${n.y + 15}" text-anchor="middle" font-size="14" font-style="italic">${tag}</text>`); }
-  return `<svg class="fig" viewBox="0 0 ${w} ${h}" role="img" data-txt="Path diagram: ${esc(Object.keys(nodes).map(k => k + ' = ' + nodes[k].t).join('; '))}. Arrows: ${esc(txt.join('; ')).replace(/>/g, '&gt;')}."><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d2433"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8a93a5"/></marker></defs>${g}</svg>`;
+  return `<svg class="fig" viewBox="0 0 ${w} ${h}" role="img" data-txt="Path diagram: ${esc(Object.keys(nodes).map(k => k + ' = ' + nodes[k].t).join('; '))}. Arrows: ${esc(txt.join('; ')).replace(/>/g, '&gt;')}."><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#24221f"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a39b8f"/></marker></defs>${g}</svg>`;
 }
 /* plain x-y plot: pts [[x, y]], or lines [{ pts, dash, label }]; guides draw the means */
 function plot({ pts = [], lines = [], xl, yl, desc, guides = null, w = 430, h = 270, x0, x1, y0, y1, zero = false }) {
   const X = [...pts.map(p => p[0]), ...lines.flatMap(l => l.pts.map(p => p[0]))], Y = [...pts.map(p => p[1]), ...lines.flatMap(l => l.pts.map(p => p[1]))];
   x0 = x0 ?? Math.min(...X); x1 = x1 ?? Math.max(...X); y0 = y0 ?? Math.min(...Y); y1 = y1 ?? Math.max(...Y);
   const L = 44, B = 38, T = 14, R = lines.some(l => l.label) ? 118 : 16, sx = x => L + (x - x0) / (x1 - x0) * (w - L - R), sy = y => h - B - (y - y0) / (y1 - y0) * (h - B - T);
-  let g = `<line x1="${L}" y1="${h - B}" x2="${w - R}" y2="${h - B}" stroke="#1d2433"/><line x1="${L}" y1="${T}" x2="${L}" y2="${h - B}" stroke="#1d2433"/>`;
-  if (zero) g += `<line x1="${L}" y1="${sy(0)}" x2="${w - R}" y2="${sy(0)}" stroke="#9aa3b5" stroke-dasharray="5 4"/>`;
-  if (guides) g += `<line x1="${sx(guides[0])}" y1="${T}" x2="${sx(guides[0])}" y2="${h - B}" stroke="#9aa3b5" stroke-dasharray="5 4"/><line x1="${L}" y1="${sy(guides[1])}" x2="${w - R}" y2="${sy(guides[1])}" stroke="#9aa3b5" stroke-dasharray="5 4"/>`;
-  for (const p of pts) g += `<circle cx="${sx(p[0]).toFixed(1)}" cy="${sy(p[1]).toFixed(1)}" r="3.4" fill="#3454d1" fill-opacity=".75"/>`;
-  for (const l of lines) { g += `<polyline points="${l.pts.map(p => sx(p[0]).toFixed(1) + ',' + sy(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${l.dash ? '#c0392b' : '#3454d1'}" stroke-width="2.4"${l.dash ? ' stroke-dasharray="7 5"' : ''}/>`;
-    if (l.label) { const e = l.pts[l.pts.length - 1]; g += `<text x="${sx(e[0]) + 7}" y="${sy(e[1]) + 5}" font-size="13.5" fill="${l.dash ? '#c0392b' : '#3454d1'}">${esc(l.label)}</text>`; } }
+  let g = `<line x1="${L}" y1="${h - B}" x2="${w - R}" y2="${h - B}" stroke="#24221f"/><line x1="${L}" y1="${T}" x2="${L}" y2="${h - B}" stroke="#24221f"/>`;
+  if (zero) g += `<line x1="${L}" y1="${sy(0)}" x2="${w - R}" y2="${sy(0)}" stroke="#b8b0a3" stroke-dasharray="5 4"/>`;
+  if (guides) g += `<line x1="${sx(guides[0])}" y1="${T}" x2="${sx(guides[0])}" y2="${h - B}" stroke="#b8b0a3" stroke-dasharray="5 4"/><line x1="${L}" y1="${sy(guides[1])}" x2="${w - R}" y2="${sy(guides[1])}" stroke="#b8b0a3" stroke-dasharray="5 4"/>`;
+  for (const p of pts) g += `<circle cx="${sx(p[0]).toFixed(1)}" cy="${sy(p[1]).toFixed(1)}" r="3.4" fill="#8b6b4a" fill-opacity=".75"/>`;
+  for (const l of lines) { g += `<polyline points="${l.pts.map(p => sx(p[0]).toFixed(1) + ',' + sy(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${l.dash ? '#b4573f' : '#8b6b4a'}" stroke-width="2.4"${l.dash ? ' stroke-dasharray="7 5"' : ''}/>`;
+    if (l.label) { const e = l.pts[l.pts.length - 1]; g += `<text x="${sx(e[0]) + 7}" y="${sy(e[1]) + 5}" font-size="13.5" fill="${l.dash ? '#b4573f' : '#8b6b4a'}">${esc(l.label)}</text>`; } }
   g += `<text x="${(L + w - R) / 2}" y="${h - 10}" text-anchor="middle" font-size="14">${esc(xl)}</text><text transform="translate(16 ${(h - B + T) / 2}) rotate(-90)" text-anchor="middle" font-size="14">${esc(yl)}</text>`;
   return `<svg class="fig small" viewBox="0 0 ${w} ${h}" role="img" data-txt="${esc(desc)}">${g}</svg>`;
 }
 function venn(a, b, c, d, x1, x2, y) { // percentages: a = Y with X1 only, b = shared by all, c = Y with X2 only, d = Y alone
   return `<svg class="fig small" viewBox="0 0 430 300" role="img" data-txt="Venn diagram of the variance of ${esc(y)}: ${esc(x1)} only ${a}%, shared by both predictors ${b}%, ${esc(x2)} only ${c}%, unexplained ${d}%.">
-  <circle cx="215" cy="185" r="92" fill="#fbe9c8" fill-opacity=".8" stroke="#1d2433"/><circle cx="160" cy="108" r="80" fill="#b9c8ff" fill-opacity=".55" stroke="#3454d1"/><circle cx="270" cy="108" r="80" fill="#bfe5cd" fill-opacity=".55" stroke="#1d8a4a"/>
+  <circle cx="215" cy="185" r="92" fill="#f3e3c8" fill-opacity=".8" stroke="#24221f"/><circle cx="160" cy="108" r="80" fill="#e3d3bd" fill-opacity=".55" stroke="#8b6b4a"/><circle cx="270" cy="108" r="80" fill="#d5e2cc" fill-opacity=".55" stroke="#4d7c5a"/>
   <g font-size="16" text-anchor="middle"><text x="215" y="292">${esc(y)}</text><text x="52" y="60">${esc(x1)}</text><text x="378" y="60">${esc(x2)}</text><text x="215" y="236" font-weight="600">${d}%</text><text x="163" y="155" font-weight="600">${a}%</text><text x="215" y="138" font-weight="600">${b}%</text><text x="267" y="155" font-weight="600">${c}%</text></g></svg>`;
 }
 
@@ -1458,7 +1509,7 @@ const E = window.FusionEngine, P = window.FusionPack, ST = window.FusionStats, T
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], app = $('#app');
 const KEY = 'fusion.cat.v1', OWNER = 'enislucas', CAL = E.loadCalib(P, window.FUSION_CALIB || null);
 /* a full device: go on from memory (the account gets it all), and say so once */
-let ram = null; const full = () => { if (document.querySelector('.fullnote')) return; const d = document.createElement('div'); d.className = 'fullnote'; d.style.cssText = 'position:fixed;left:10px;right:10px;bottom:10px;z-index:60;background:#fff4e0;border:1px solid #e0a030;border-radius:10px;padding:10px 14px;font-size:14px'; d.innerHTML = `<b>The storage of this browser is full.</b> ${FusionHub.key() ? 'Your work is still saved in your Fusion account. Keep this page open until it says "Saved".' : 'Make some space, or your last answers are gone when you close this page.'} <button class="ghost" style="padding:2px 10px">OK</button>`; d.querySelector('button').onclick = () => d.remove(); document.body.append(d); };
+let ram = null; const full = () => { if (document.querySelector('.fullnote')) return; const d = document.createElement('div'); d.className = 'fullnote'; d.style.cssText = 'position:fixed;left:10px;right:10px;bottom:10px;z-index:60;background:#f6ecdc;border:1px solid #d9bf98;border-radius:10px;padding:10px 14px;font-size:14px'; d.innerHTML = `<b>The storage of this browser is full.</b> ${FusionHub.key() ? 'Your work is still saved in your Fusion account. Keep this page open until it says "Saved".' : 'Make some space, or your last answers are gone when you close this page.'} <button class="ghost" style="padding:2px 10px">OK</button>`; d.querySelector('button').onclick = () => d.remove(); document.body.append(d); };
 const store = { get() { if (ram) return JSON.parse(ram); try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }, set(v) { const t = JSON.stringify(v); try { localStorage.setItem(KEY, t); ram = null; return true; } catch (e) { ram = t; return false; } } };
 const save = fn => { const h = store.get(); fn(h); h.saved = FusionHub.now(); if (!store.set(h)) shorter(h); FusionHub.later(); }, shorter = h => { const all = ram; if (!store.set({ ...h, sessions: (h.sessions || []).map(slim) })) full(); ram = all; return true; }; // the device keeps the short copy, this page and the account the whole one
 /* what fits on a device: the last 4 live rounds in full, older ones short (her account keeps all in full) */
@@ -1471,6 +1522,7 @@ const level = p => (p >= 0.8 ? 'strong' : p >= 0.67 ? 'good enough to pass' : p 
 const hms = s => `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`, ms = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 const day = d => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
 let FILES = [], tick = null, onKey = null;
+const CAM = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 document.addEventListener('keydown', e => { if (onKey && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && !$('#dlg').open) onKey(e); });
 
 /* ---------- the personal link: #s=<settings>. It stays on this device and leaves the address bar ---------- */
@@ -1515,22 +1567,22 @@ function addFiles(list, done) { // photos are made smaller here; a PDF goes alon
 /* ---------- pieces ---------- */
 function band(o, title) {
   const pos = x => `${x / o.N * 100}%`, mid = Math.round(o.mid), gap = P.PASS - mid;
-  return `<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>${title || 'Expected on the exam'}: ${mid} of ${o.N}</b> <span class="mut small">likely ${o.lo} to ${o.hi} · ${gap > 0 ? `${gap} more to pass` : 'enough to pass'}</span></div></div>
+  return `<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>${title || 'Expected on the exam'}: ${mid} of ${o.N}</b> <span class="mut">&nbsp;likely ${o.lo} to ${o.hi} · ${gap > 0 ? `${gap} more to pass` : 'enough to pass'}</span></div></div>
   <div class="band" role="img" aria-label="Expected ${mid} of ${o.N}, likely ${o.lo} to ${o.hi}, pass from ${P.PASS}"><div class="pass"></div><div class="rng" style="left:${pos(o.lo)};width:calc(${pos(o.hi)} - ${pos(o.lo)})"></div><div class="mid" style="left:${pos(mid)}"></div></div><div class="ticks"><span style="left:0">0</span><span style="left:33.33%">10</span><span style="left:66.67%">pass: 20</span><span style="left:100%">30</span></div>`;
 }
 const topicP = (ab, t) => E.topicP(P, CAL, t, ab.at(t).mean);
 function topicTable(ab, seen) {
   const r = TOP.map(t => ({ t, p: topicP(ab, t), lost: P.EXAM[t] * (1 - topicP(ab, t)) })).sort((a, b) => b.lost - a.lost);
-  return `<table class="tp"><tr><th>Topic</th><th class="small ex">on the exam</th>${seen ? '<th>now</th>' : ''}<th>Chance to get a question right</th><th></th></tr>${r.map(x => `<tr><td>${P.TOPICS[x.t]}</td><td class="mut small ex">${P.EXAM[x.t]} question${P.EXAM[x.t] > 1 ? 's' : ''}</td>${seen ? `<td>${seen[x.t] && seen[x.t].n ? `${seen[x.t].ok}/${seen[x.t].n}` : ''}</td>` : ''}<td style="width:26%"><div class="meter"><i style="width:${pct(x.p)}"></i></div></td><td class="lvl">${pct(x.p)} · ${level(x.p)}</td></tr>`).join('')}</table>`;
+  return `<table class="tp"><tr><th>Topic</th><th class="ex">on the exam</th>${seen ? '<th>now</th>' : ''}<th>Chance to get a question right</th><th></th></tr>${r.map(x => `<tr><td>${P.TOPICS[x.t]}</td><td class="mut ex">${P.EXAM[x.t]} question${P.EXAM[x.t] > 1 ? 's' : ''}</td>${seen ? `<td>${seen[x.t] && seen[x.t].n ? `${seen[x.t].ok}/${seen[x.t].n}` : ''}</td>` : ''}<td style="width:26%"><div class="meter"><i style="width:${pct(x.p)}"></i></div></td><td class="lvl">${pct(x.p)} · ${level(x.p)}</td></tr>`).join('')}</table>`;
 }
-function slipCards(slips, max = 3) { return Object.entries(slips || {}).filter(([s, n]) => n >= 0.9 && P.SLIPS[s]).sort((a, b) => b[1] - a[1]).slice(0, max).map(([s, n]) => `<div class="slip"><b>${P.SLIPS[s][0]}</b> <span class="mut small">${Math.round(n)} time${Math.round(n) === 1 ? '' : 's'}</span><br>${P.SLIPS[s][1]}</div>`).join(''); }
+function slipCards(slips, max = 3) { return Object.entries(slips || {}).filter(([s, n]) => n >= 0.9 && P.SLIPS[s]).sort((a, b) => b[1] - a[1]).slice(0, max).map(([s, n]) => `<div class="slip"><b>${P.SLIPS[s][0]}</b> <span class="mut">${Math.round(n)} time${Math.round(n) === 1 ? '' : 's'}</span><br>${P.SLIPS[s][1]}</div>`).join(''); }
 const studyNext = ab => TOP.map(t => [t, P.EXAM[t] * (1 - topicP(ab, t)), topicP(ab, t)]).filter(x => x[2] < 0.8).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([t]) => `<li><b>${P.TOPICS[t]}</b>: read ${P.WHERE[t]}</li>`).join('');
 const options = (it, done, pick) => it.opts.map((o, j) => done
   ? `<div class="opt ${j === it.key ? 'right' : j === pick ? 'wrong' : ''}"><b class="k">${LET[j]}</b><span>${o.t}${j !== it.key && o.why ? `<span class="why">${j === pick ? '<b>Your answer.</b> ' : ''}${o.why}</span>` : ''}</span></div>`
   : `<button class="opt ${j === pick ? 'sel' : ''}" data-o="${j}" aria-pressed="${j === pick}"><b class="k">${LET[j]}</b><span>${o.t}</span></button>`).join('');
-const sureRow = v => `<div class="sure"><span class="mut small">How sure?</span>&nbsp; ${[['sure', 'sure'], ['half', 'not quite'], ['guess', 'a guess']].map(([k, t]) => `<button class="ghost" data-u="${k}" aria-pressed="${v === k}" style="${v === k ? 'background:var(--acc);color:#fff' : ''}">${t}</button>`).join('')}</div>`;
+const sureRow = v => `<div class="sure"><span class="mut">How sure?</span>&nbsp; ${[['sure', 'sure'], ['half', 'not quite'], ['guess', 'a guess']].map(([k, t]) => `<button class="ghost" data-u="${k}" aria-pressed="${v === k}" style="${v === k ? 'background:var(--acc);color:#fff' : ''}">${t}</button>`).join('')}</div>`;
 const study = (it, tag) => (it.ctxHtml ? `<div class="card study">${tag ? `<span class="tag">${tag}</span>` : ''}${it.ctxHtml}</div>` : '');
-function review(it, n) { return `<div class="card"><div class="mut small">Question ${n} · ${P.TOPICS[it.topic]}${it.secs ? ` · ${ms(it.secs)} min` : ''} · ${it.ok ? '<span class="ok">✓ right</span>' : it.pick == null ? '<span class="bad">left open</span>' : '<span class="bad">✗ not right</span>'}${it.ok && it.sure === 'guess' ? ' (a guess)' : ''}</div><div class="qtext">${it.stem}</div>${options(it, true, it.pick)}<div class="sol"><b>Solution.</b><br>${it.sol}</div></div>`; }
+function review(it, n) { return `<div class="card"><div class="eyebrow">Question ${n} · ${P.TOPICS[it.topic]}${it.secs ? ` · ${ms(it.secs)} min` : ''} · ${it.ok ? '<span class="ok">✓ right</span>' : it.pick == null ? '<span class="bad">left open</span>' : '<span class="bad">✗ not right</span>'}${it.ok && it.sure === 'guess' ? ' (a guess)' : ''}</div><div class="qtext">${it.stem}</div>${options(it, true, it.pick)}<div class="sol"><b>Solution.</b><br>${it.sol}</div></div>`; }
 function tablesDialog() {
   const C = ['1', '2', '3', '4', '5', '6', '8', '12', '24', '∞'], F = Object.entries(ST.FTAB).sort((a, b) => (a[0] === 'inf' ? 1 : b[0] === 'inf' ? -1 : a[0] - b[0])), d = $('#dlg'), fx = s => `<div class="fx">${s}</div>`;
   d.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:start;gap:10px"><h2>Formulas and tables</h2><button class="ghost" id="dx">Close</button></div><div class="mut small">The exam gives you a formula sheet and tables with these too.</div>
@@ -1554,28 +1606,28 @@ function home(quiet) {
   if (store.get().openLive) save(h => { addSession(h, h.openLive); delete h.openLive; });
   const h = store.get(), l = link(), done = h.mocks || {}, any = (h.sessions || []).length, ab = ability(true), o = E.examOutlook(P, CAL, ab), consent = h.consent ?? null, left = l.d ? Math.ceil((new Date(l.d + 'T09:00') - Date.now()) / 864e5) : null;
   const cardOpen = (k, step, text) => { const d = done[k], q = (h.openQ || {})[k], na = q ? q.text.filter((t, i) => t.trim() || q.ph[i]).length : 0, mc = (((h.open || {})[k] || {}).pick || []).filter(x => x != null).length;
-    return `<div class="card"><div class="mut small">${step}</div><h2>${nameOf(k)} ${d ? '<span class="done">✓ done</span>' : ''}</h2><div>${text} <b>Open questions:</b> write your answer and how you got it, or add a photo of your working. Every answer is marked while you go on: the bar on top turns green, orange or red. You can stop and go on later, also on another device.</div>${d ? `<div class="small" style="margin-top:4px"><b>${d.ok} of ${d.n}</b> right on ${day(d.date)}. <a href="#" data-res="${k}">Look at it again</a></div>` : ''}
+    return `<div class="card"><h2>${nameOf(k)}${d ? '<span class="done">✓ done</span>' : ''}</h2><div>${text} Open questions: write each answer with your working, or add a picture. Every answer is marked as you go.</div>${d ? `<div class="mut" style="margin-top:6px"><b>${d.ok} of ${d.n}</b> right on ${day(d.date)}. <a href="#" data-res="${k}">Look at it again</a></div>` : ''}
       <div class="row">${q && q.finished ? `<button data-wait="${k}">Being marked: see the result</button>` : q ? `<button data-open="${k}">Go on (${na} of 30 answered)</button>` : `<button ${d ? 'class="ghost"' : ''} data-open="${k}">${d ? 'Do it again' : 'Start'}</button>`}${mc ? `<button class="ghost" data-mock="${k}">Go on with the multiple-choice version (${mc} of 30 answered)</button>` : ''}</div></div>`; };
   const card = (k, step, text) => { if (openMode(k)) return cardOpen(k, step, text); const d = done[k], op = (h.open || {})[k], na = op ? op.pick.filter(x => x != null).length : 0;
-    return `<div class="card"><div class="mut small">${step}</div><h2>${nameOf(k)} ${d ? '<span class="done">✓ done</span>' : ''}</h2><div>${text}</div>${d ? `<div class="small" style="margin-top:4px"><b>${d.ok} of ${d.n}</b> right on ${day(d.date)}. <a href="#" data-res="${k}">Look at it again</a></div>` : ''}
-      <div class="row">${op ? `<button data-mock="${k}">Go on (${na} of 30 answered)</button>` : `<button ${d ? 'class="ghost"' : ''} data-mock="${k}">${d ? 'Do it again' : 'Start here on the screen'}</button>`}<button class="ghost" data-paper="${k}">I made it on paper</button>${/[AB]/.test(k) ? `<a class="btn ghost" href="mock-${k}.pdf" download>Download PDF</a>` : `<button class="ghost" data-print="${k}">Print</button>`}</div></div>`; };
+    return `<div class="card"><h2>${nameOf(k)}${d ? '<span class="done">✓ done</span>' : ''}</h2><div>${text}</div>${d ? `<div class="mut" style="margin-top:6px"><b>${d.ok} of ${d.n}</b> right on ${day(d.date)}. <a href="#" data-res="${k}">Look at it again</a></div>` : ''}
+      <div class="row">${op ? `<button data-mock="${k}">Go on (${na} of 30 answered)</button>` : `<button ${d ? 'class="ghost"' : ''} data-mock="${k}">${d ? 'Do it again' : 'Start'}</button>`}<button class="ghost" data-paper="${k}">I made it on paper</button>${/[AB]/.test(k) ? `<a class="btn ghost" href="mock-${k}.pdf" download>Download PDF</a>` : `<button class="ghost" data-print="${k}">Print</button>`}</div></div>`; };
   const wait = Object.entries(h.sent || {}).filter(([, v]) => v === 1).map(([n]) => n), back = h.feedback || {};
-  show(`<h1>Fusion <span class="mut" style="font-weight:400">· Causal Analysis Techniques</span></h1>
-  <div class="mut">${left > 0 ? `<b>${left} day${left === 1 ? '' : 's'} to the exam.</b> ` : ''}30 questions, you pass with 20 right. Two mock exams show where you are. Then Fusion live gives you the questions that help you most.</div>
+  show(`<h1>Fusion <span class="mut">· Causal Analysis Techniques</span></h1>
+  <div class="lead">${left > 0 ? `${left} day${left === 1 ? '' : 's'} to the exam. ` : ''}30 questions, you pass with 20 right.</div>
   ${!l.k && l.r && !h.invited && !FusionHub.key() ? `<div class="note"><b>Once, before you start:</b> <a href="https://github.com/${OWNER}/${l.r}/invitations" target="_blank" rel="noopener">accept the invitation to your private inbox</a> (log in with your GitHub account, press <b>Accept invitation</b>). There you upload your mocks, and your feedback comes back by email. <div class="row" style="margin-top:8px"><button class="ghost" id="inv">Done</button></div></div>` : ''}
-  ${any || l.p ? `<div class="card"><h2>${any ? 'Where you are now' : 'Where you start'}</h2>${band(o)}${any ? `<details ${any < 4 ? 'open' : ''} style="margin-top:12px"><summary>Per topic: where your points are</summary>${topicTable(ab)}</details>` : '<div class="mut small" style="margin-top:6px">A first guess. Mock A makes it much better.</div>'}</div>` : ''}
-  ${wait.length || Object.keys(back).length ? `<div class="card" id="fb"><h2>Feedback</h2>${Object.entries(back).reverse().map(([n, t]) => `<details><summary>${esc(nameFile(n))}</summary><div class="md">${md(t)}</div>${(h.letters || {})[n] ? `<div class="row"><a class="btn" href="#l=${h.letters[n]}">Put this result in Fusion</a></div>` : ''}</details>`).join('')}${wait.map(n => `<div class="mut small">${esc(nameFile(n))}: being graded, this takes a few minutes. <a href="#" class="ck">Check now</a></div>`).join('')}</div>` : ''}
-  ${card('A', 'Step 1', 'Do this one first, like the real exam: 30 questions, 2.5 hours, your calculator and the formula sheet.' + (openMode('A') ? '' : ' You can stop and go on later.'))}
-  ${card('B', 'Step 2', 'The same kind of exam with other studies and other numbers. Do it after a few rounds of Fusion live, to see how far you have come.')}
-  <div class="card"><div class="mut small">Step 3 · as often as you can</div><h2>Fusion live</h2><div>One question at a time, with the solution after each answer. Fusion picks what helps you most: the topics where you lose the most points, and the mistakes that come back.</div>
-    <div class="row">${done.A || done.B ? `<button id="live">Start a round</button><label class="small">about <select id="only"><option value="">everything (best)</option>${TOP.map(t => `<option value="${t}">${P.TOPICS[t]}</option>`).join('')}</select></label><span class="mut small">12 questions, stop when you want</span>` : '<button disabled>Opens after mock A</button>'}</div></div>
+  ${any || l.p ? `<div class="card"><h2>${any ? 'Where you are now' : 'Where you start'}</h2>${band(o)}${any ? `<details ${any < 4 ? 'open' : ''} style="margin-top:12px"><summary>Per topic: where your points are</summary>${topicTable(ab)}</details>` : ''}</div>` : ''}
+  ${wait.length || Object.keys(back).length ? `<div class="card" id="fb"><h2>Feedback</h2>${Object.entries(back).reverse().map(([n, t]) => `<details><summary>${esc(nameFile(n))}</summary><div class="md">${md(t)}</div>${(h.letters || {})[n] ? `<div class="row"><a class="btn" href="#l=${h.letters[n]}">Put this result in Fusion</a></div>` : ''}</details>`).join('')}${wait.map(n => `<div class="mut">${esc(nameFile(n))}: being graded, this takes a few minutes. <a href="#" class="ck">Check now</a></div>`).join('')}</div>` : ''}
+  ${card('A', 'Step 1', 'Start here, like the real exam: 2.5 hours, calculator and formula sheet.')}
+  ${card('B', 'Step 2', 'The same kind of exam with new studies. Do it after a few rounds of Fusion live.')}
+  <div class="card"><h2>Fusion live</h2><div>Rounds of 12 questions, picked where you lose the most points, with the solution after each answer.</div>
+    <div class="row">${done.A || done.B ? `<button id="live">Start a round</button><select id="only" aria-label="Topic"><option value="">All topics</option>${TOP.map(t => `<option value="${t}">${P.TOPICS[t]}</option>`).join('')}</select>` : '<button disabled>Opens after mock A</button>'}</div></div>
   ${(h.fresh || []).map((p, i) => card(String(i + 1), 'Extra', 'Made for you, from your own results.')).join('')}
   ${done.A && done.B ? `<div class="card"><h2>One more mock exam?</h2><div>Fusion makes a new one for you: 30 new questions, with more of what you still find hard.</div><div class="row"><button class="ghost" id="fresh">Make a new mock exam</button></div></div>` : ''}
-  ${any ? `<div class="card"><b>Your progress</b><div class="mut small">${FusionHub.key() ? 'Your progress is saved in your Fusion account, so you can go on at any computer or phone with your personal link.' : l.k ? 'Your progress is saved in your private inbox too, so you can go on at another computer or on your phone with the same link.' : 'Your answers are only on this device. Send your progress now and then, so that your tutor can see it.'}</div>${FusionHub.key() ? '' : '<div class="row"><button class="ghost" id="prog">Send my progress</button></div>'}</div>` : ''}
+  ${any && !FusionHub.key() ? `<div class="card"><h2>Your progress</h2><div>${l.k ? 'Saved in your private inbox too: the same link works on any device.' : 'Your answers are only on this device. Send your progress now and then, so that your tutor can see it.'}</div><div class="row"><button class="ghost" id="prog">Send my progress</button></div></div>` : ''}
   ${consent === null ? `<div class="card consent"><b>A question about your answers</b><div style="margin:4px 0 8px">May your answers be used to make Fusion better for other students? Without your name and without anything that points to you. If you say no, nothing changes for you.</div>
     <label><input type="radio" name="c" value="yes"> Yes, that is fine</label> &nbsp; <label><input type="radio" name="c" value="no"> No</label></div>` : ''}
-  <div class="row">${toolBtn}</div>
-  <details class="small mut" style="margin-top:14px"><summary>How does Fusion work?</summary><p style="margin-top:8px">Every answer changes Fusion's picture of you, for each topic. The bar shows how many of the 30 exam questions you would get right now. The blue range gets smaller when Fusion knows you better. "A guess" helps Fusion: a lucky answer does not count as knowing it.</p><p>The questions are new ones in the style of your exam. They are not the real exam questions.</p>
+  <div class="row sub" style="margin-top:22px">${toolBtn}</div>
+  <details class="foot"><summary>How does Fusion work?</summary><p style="margin-top:8px">Every answer changes Fusion's picture of you, for each topic. The bar shows how many of the 30 exam questions you would get right now. The shaded range gets smaller when Fusion knows you better. "A guess" helps Fusion: a lucky answer does not count as knowing it.</p><p>The questions are new ones in the style of your exam. They are not the real exam questions.</p>
     <p><button class="ghost" id="exp">Save everything in a file</button> <label class="btn ghost">Open a saved file<input type="file" id="imp" accept=".txt,.json" style="display:none"></label> <button class="ghost" id="reset">Delete everything on this device</button></p></details>`);
   atHome = true;
   $$('[data-open]').forEach(b => b.onclick = async () => { const k = b.dataset.open, was = !!done[k]; if (!(store.get().openQ || {})[k]) { b.disabled = true; b.textContent = 'One moment…'; await FusionHub.settled(); const x = store.get(); if (!openMode(k) || (!was && (x.mocks || {})[k])) return home(true); } mockOpen(k); }); /* her account first: maybe she began at another device */ $$('[data-wait]').forEach(b => b.onclick = () => openWait(b.dataset.wait));
@@ -1605,12 +1657,12 @@ function mock(k) {
   const go = i => { spent(); s.at = i; keep(); draw(); };
   function draw() {
     const it = items[s.at], same = items.map((x, i) => (x.study && x.study === it.study ? i + 1 : 0)).filter(Boolean), n = s.pick.filter(x => x != null).length;
-    show(`<div class="card" style="padding:12px 18px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${nameOf(k)}</b><span class="mut small timer"><span id="clock">${hms(total())}</span> of 2:30:00 · ${n} of 30 answered</span></div>
+    show(`<div class="card" style="padding:12px 18px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${nameOf(k)}</b><span class="mut timer"><span id="clock">${hms(total())}</span> of 2:30:00 · ${n} of 30 answered</span></div>
       <div class="nums" style="margin-top:8px">${items.map((_, i) => `<button data-i="${i}" class="${s.pick[i] != null ? 'a' : ''} ${s.flag[i] ? 'f' : ''} ${i === s.at ? 'c' : ''}" aria-label="Question ${i + 1}">${i + 1}</button>`).join('')}</div></div>
       <div class="two ${it.ctxHtml ? 'has' : ''}">${study(it, same.length > 1 ? `Questions ${same[0]} to ${same[same.length - 1]} are about this study` : '')}
-      <div class="card"><div class="mut small">Question ${s.at + 1} of 30</div><div class="qtext">${it.stem}</div>${options(it, false, s.pick[s.at])}${s.pick[s.at] != null ? sureRow(s.sure[s.at]) : ''}
+      <div class="card"><div class="eyebrow">Question ${s.at + 1} of 30</div><div class="qtext">${it.stem}</div>${options(it, false, s.pick[s.at])}${s.pick[s.at] != null ? sureRow(s.sure[s.at]) : ''}
       <div class="row">${s.at ? '<button class="ghost" id="pv">Back</button>' : ''}${s.at < 29 ? '<button id="nx">Next</button>' : '<button id="fin">Finish the exam</button>'}<button class="ghost" id="fl">${s.flag[s.at] ? 'Unmark' : 'Mark for later'}</button></div>
-      <div class="row">${toolBtn}${s.at < 29 ? '<button class="ghost" id="fin">Finish the exam</button>' : ''}<button class="ghost" id="out">Stop for now</button></div></div></div>`, !!it.ctxHtml);
+      <div class="row sub">${toolBtn}${s.at < 29 ? '<button class="ghost" id="fin">Finish the exam</button>' : ''}<button class="ghost" id="out">Stop for now</button></div></div></div>`, !!it.ctxHtml);
     document.onvisibilitychange = () => { if (document.hidden) { s.secs[s.at] += Math.min(600, (Date.now() - t0) / 1000); keep(); } t0 = Date.now(); };
     tick = setInterval(() => { const c = $('#clock'); if (c) c.textContent = hms(total()); }, 1000);
     const choose = j => { s.pick[s.at] = s.pick[s.at] === j ? null : j; if (s.pick[s.at] == null) s.sure[s.at] = null; spent(); keep(); const y = window.scrollY; draw(); window.scrollTo(0, y); };
@@ -1646,7 +1698,7 @@ async function healOpen(k, s, marks, out) { // what the marker should have and h
     if (lost || (await openPhotos(s, i, !(s.from || {})[i]))) await submitOpen(k, s, i, true); } // kept under her other start: the hub may have them by now
 }
 const markCls = (m, sent, has) => (m && m.colour && ['green', 'orange', 'red'].includes(m.colour) && m.state !== 'wait' ? ({ green: 'mg', orange: 'mo', red: 'mr' })[m.colour] + (m.state === 'one' ? ' pv' : '') : sent ? 'mw' : has ? 'a' : '');
-const legend = '<div class="mut small legend" style="margin-top:8px"><i class="mk mw"></i>being marked <i class="mk mg"></i>right <i class="mk mo"></i>partly right <i class="mk mr"></i>wrong <span style="margin-left:10px">A white dot: the second marker is still checking it.</span></div>';
+const legend = '<div class="mut small legend" style="margin-top:10px"><i class="mk mw"></i>being marked <i class="mk mg"></i>right <i class="mk mo"></i>partly right <i class="mk mr"></i>wrong <span style="margin-left:10px">· white dot: still being checked</span></div>';
 function mockOpen(k, at) {
   const items = E.unpackItems(papers()[k]), Q = FUSION_OPEN[k], pend = {}; let s = (store.get().openQ || {})[k], M = {}, typing = null;
   if (!s) { const t = new Date().toISOString(), a = x => Array(N30).fill(x); s = { sid: `${anon()}-${k}-${t.slice(0, 19).replace(/[:T]/g, '-')}`, text: a(''), ph: a(0), phs: a(''), ts: a(0), tt: a(0), pt: a(0), sent: a(null), sts: a(0), secs: a(0), flag: {}, at: 0, mod: FusionHub.now(), started: t }; keep(); }
@@ -1659,7 +1711,7 @@ function mockOpen(k, at) {
   function paintBar() { if (!$('#ans')) return; $$('[data-i]').forEach(b => { const i = +b.dataset.i; b.className = `${markCls(markOf(s, M, i), s.sent[i] != null, has(i))} ${s.flag[i] ? 'f' : ''} ${i === s.at ? 'c' : ''}`; }); const n = items.filter((_, i) => has(i)).length, c = $('#cnt'); if (c) c.textContent = `${n} of 30 answered`; }
   async function thumbs() {
     const i = s.at, a = await openPhotos(s, i), box = $('#thumbs'); if (!box || s.at !== i) return;
-    box.innerHTML = a === null ? `<span class="mut small">${s.ph[i]} photo${s.ph[i] > 1 ? 's' : ''} on your other device</span>` : a.map((p, j) => `<div class="th"><img src="${p}" alt="Photo ${j + 1}"><button class="ghost x" data-x="${j}" aria-label="Remove this photo">×</button></div>`).join('');
+    box.innerHTML = a === null ? `<span class="mut">${s.ph[i]} picture${s.ph[i] > 1 ? 's' : ''} on your other device</span>` : a.map((p, j) => `<div class="th"><img src="${p}" alt="Photo ${j + 1}"><button class="ghost x" data-x="${j}" aria-label="Remove this photo">×</button></div>`).join('');
     $$('[data-x]').forEach(b => b.onclick = () => photos(i, arr => arr.filter((_, j) => j !== +b.dataset.x)));
   }
   function photos(i, change) { // changes to the photos of one question run one after the other; Next and Finish wait for them
@@ -1671,20 +1723,20 @@ function mockOpen(k, at) {
   }
   function draw() {
     const it = items[s.at], same = items.map((x, i) => (x.study && x.study === it.study ? i + 1 : 0)).filter(Boolean);
-    show(`<div class="card" style="padding:12px 18px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${nameOf(k)} · open questions</b><span class="mut small timer"><span id="clock">${hms(total())}</span> of 2:30:00 · <span id="cnt"></span></span></div>
+    show(`<div class="card" style="padding:12px 18px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${nameOf(k)}</b><span class="mut timer"><span id="clock">${hms(total())}</span> of 2:30:00 · <span id="cnt"></span></span></div>
       <div class="nums" style="margin-top:8px">${items.map((_, i) => `<button data-i="${i}" aria-label="Question ${i + 1}">${i + 1}</button>`).join('')}</div>${legend}</div>
       <div class="two ${it.ctxHtml ? 'has' : ''}">${study(it, same.length > 1 ? `Questions ${same[0]} to ${same[same.length - 1]} are about this study` : '')}
-      <div class="card"><div class="mut small">Question ${s.at + 1} of 30</div><div class="qtext">${Q[s.at].stem}</div>
-      <div class="small" style="margin:10px 0 6px"><b>Write your answer and how you got it:</b> the calculation, or one or two lines why.</div>
-      <textarea class="ansbox" id="ans" maxlength="5000" placeholder="Your answer and your working">${esc(s.text[s.at] || '')}</textarea>
-      <div class="row" style="margin-top:6px"><label class="btn ghost">📷 Add a photo of your working<input type="file" id="phin" accept="image/*" multiple style="display:none"></label><span class="mut small">up to 3, handwritten is fine</span></div><div class="thumbs" id="thumbs"></div>
+      <div class="card"><div class="eyebrow">Question ${s.at + 1} of 30</div><div class="qtext">${Q[s.at].stem}</div>
+      <div style="margin:14px 0 8px;font-weight:500">Write your answer and how you got it</div>
+      <textarea class="ansbox" id="ans" maxlength="5000" placeholder="The calculation, or one or two lines why">${esc(s.text[s.at] || '')}</textarea>
+      <div class="row" style="margin-top:10px"><label class="phbtn">${CAM}Add picture<input type="file" id="phin" accept="image/*" multiple style="display:none"></label></div><div class="thumbs" id="thumbs"></div>
       <div class="row">${s.at ? '<button class="ghost" id="pv">Back</button>' : ''}${s.at < 29 ? '<button id="nx">Next</button>' : '<button id="fin">Finish the exam</button>'}<button class="ghost" id="fl">${s.flag[s.at] ? 'Unmark' : 'Mark for later'}</button></div>
-      <div class="row">${toolBtn}${s.at < 29 ? '<button class="ghost" id="fin">Finish the exam</button>' : ''}<button class="ghost" id="out">Stop for now</button></div></div></div>`, !!it.ctxHtml);
+      <div class="row sub">${toolBtn}${s.at < 29 ? '<button class="ghost" id="fin">Finish the exam</button>' : ''}<button class="ghost" id="out">Stop for now</button></div></div></div>`, !!it.ctxHtml);
     paintBar(); thumbs();
     document.onvisibilitychange = () => { if (document.hidden) { s.secs[s.at] += Math.min(600, (Date.now() - t0) / 1000); keep(); } t0 = Date.now(); };
     let n = 0; tick = setInterval(async () => { const c = $('#clock'); if (c) c.textContent = hms(total()); if (n++ % 4 === 0 && !document.hidden) { const out = await FusionHub.waiting(s.sid).catch(() => []), r = await FusionHub.marks(s.sid); if (r && $('#ans')) { M = r.marks; paintBar(); for (let i = 0; i < N30; i++) if (i !== s.at && !pend[i] && toSend(s, i) && rested(s, i)) submit(i); /* text and photo came together from two devices */ healOpen(k, s, M, out).catch(console.error); if (s.ph[s.at] && $('#thumbs') && !$('#thumbs img') && !pend[s.at]) thumbs(); } } }, 1000);
     $('#ans').oninput = e => { s.text[s.at] = e.target.value; edited(s.at, 'tt'); paintBar(); clearTimeout(typing); typing = setTimeout(keep, 800); };
-    $('#phin').onchange = e => { const fs = [...e.target.files], i = s.at; e.target.value = ''; if (!fs.length) return; const box = $('#thumbs'); box.insertAdjacentHTML('beforeend', '<span class="mut small">Adding your photo…</span>');
+    $('#phin').onchange = e => { const fs = [...e.target.files], i = s.at; e.target.value = ''; if (!fs.length) return; const box = $('#thumbs'); box.insertAdjacentHTML('beforeend', '<span class="mut">Adding…</span>');
       photos(i, async a => { for (const f of fs.slice(0, Math.max(0, 3 - a.length))) { try { a.push(await FusionHub.shrink(f)); } catch (x) { alert('This file is not a photo Fusion can read. Try a JPG or PNG.'); } } return a; }); };
     $$('[data-i]').forEach(b => b.onclick = () => go(+b.dataset.i));
     if ($('#pv')) $('#pv').onclick = () => go(s.at - 1); if ($('#nx')) $('#nx').onclick = () => go(s.at + 1);
@@ -1703,7 +1755,7 @@ function mockOpen(k, at) {
 function openWait(k) {
   let s = (store.get().openQ || {})[k], M = {}, off = null, done = false, on = false; if (!s) return home(); const sid = s.sid, t0 = Date.now();
   show(`<div class="card"><h2>${nameOf(k)}: the last answers are being marked</h2><div class="nums" style="margin-top:8px">${s.sent.map((_, i) => `<button data-i="${i}" tabindex="-1">${i + 1}</button>`).join('')}</div>${legend}<div style="margin-top:10px" id="wst">Connecting to the marker…</div><div id="wph"></div></div>
-    <div class="card"><h3 style="margin:0">While you wait: stack the blocks</h3><div class="mut small">Tap, click or press the space bar to drop a block. The part that sticks out falls off. How high can you go?</div><canvas id="game" width="320" height="420"></canvas><div class="small mut" id="gs" style="text-align:center"></div></div>
+    <div class="card"><h2 style="margin:0 0 2px">While you wait: stack the blocks</h2><div class="mut">Tap or press space to drop a block.</div><canvas id="game" width="320" height="420"></canvas><div class="mut" id="gs" style="text-align:center"></div></div>
     <div class="row"><button class="ghost" id="hm">To the start page</button></div>`);
   game($('#game'), $('#gs')); $('#hm').onclick = () => home();
   const step = async () => {
@@ -1738,15 +1790,14 @@ function openResults(r) {
   const items = E.unpackItems({ ctx: r.study, items: r.items }), Q = (window.FUSION_OPEN || {})[r.kind] || [], ab = new E.Ability(TOP, r.picture), mk = r.marks || [];
   const col = { green: ['mg', 'right'], orange: ['mo', 'partly right'], red: ['mr', 'wrong'] }, bad = i => !mk[i] || mk[i].c !== 'green';
   const one = (it, i) => { const m = mk[i], q = Q[i] || {}, c = m ? col[m.c] || ['mw', 'not marked'] : ['mr', 'no answer'];
-    return `<div class="card"><div class="mut small">Question ${i + 1} · ${P.TOPICS[it.topic]} · <span class="mk ${c[0]}">${c[1]}</span></div><div class="qtext">${q.stem || it.stem}</div>
-      <div class="small mut" style="margin-top:8px">Your answer</div><div class="yours">${esc((r.answers || [])[i] || '') || '<span class="mut">(nothing typed)</span>'}</div><div class="thumbs" data-ph="${i + 1}"></div>
+    return `<div class="card"><div class="eyebrow">Question ${i + 1} · ${P.TOPICS[it.topic]} · <span class="mk ${c[0]}">${c[1]}</span></div><div class="qtext">${q.stem || it.stem}</div>
+      <div class="mut" style="margin-top:10px">Your answer</div><div class="yours">${esc((r.answers || [])[i] || '') || '<span class="mut">(nothing typed)</span>'}</div><div class="thumbs" data-ph="${i + 1}"></div>
       ${m && m.n ? `<div class="note" style="margin-top:8px">${esc(m.n)}</div>` : ''}
       <details style="margin-top:8px" ${m && m.c === 'green' ? '' : 'open'}><summary>The model answer</summary><div style="margin-top:4px"><b>${q.final || ''}</b></div><div class="small" style="margin-top:4px">${q.working || ''}</div></details></div>`; };
   let last = null; const list = only => { last = null; return items.map((it, i) => { if (only && !bad(i)) return ''; const st = it.ctxHtml && it.ctxHtml !== last ? `<details class="card"><summary>The study for question ${i + 1}</summary>${it.ctxHtml}</details>` : ''; if (it.ctxHtml) last = it.ctxHtml; return st + one(it, i); }).join(''); };
   const wrong = items.filter((_, i) => bad(i)).length;
   show(`<div class="card"><h2>${nameOf(r.kind)}: ${r.ok} of ${r.n} right${r.ok >= P.PASS ? ' · <span class="ok">passed</span>' : ' · you need 20 to pass'}</h2>${band(r.outlook, 'Expected on the exam now')}
-    <div class="nums" style="margin-top:12px">${items.map((_, i) => `<button class="${mk[i] ? (col[mk[i].c] || ['mw'])[0] : 'mr'}" data-go="${i}">${i + 1}</button>`).join('')}</div>${legend.replace(/<span[\s\S]*?<\/span>/, '')}
-    <div class="mut small" style="margin-top:6px">Partly right counts as right when your final answer is right: on the exam you would pick that answer. The colours show how sure your reasoning was. Two markers marked every answer; where they differed, a third one decided.</div></div>
+    <div class="nums" style="margin-top:12px">${items.map((_, i) => `<button class="${mk[i] ? (col[mk[i].c] || ['mw'])[0] : 'mr'}" data-go="${i}">${i + 1}</button>`).join('')}</div>${legend.replace(/<span[\s\S]*?<\/span>/, '').replace('partly right', 'partly right (counts as right)')}</div>
   ${Object.keys(r.slips || {}).length ? `<div class="card"><h2>Mistakes to get rid of first</h2>${slipCards(r.slips) || '<div class="mut">Nothing that came back.</div>'}</div>` : ''}
   <div class="card"><h2>Per topic</h2>${topicTable(ab, r.topics)}<h3>Read again first</h3><ol style="margin:4px 0 0;padding-left:22px">${studyNext(ab) || '<li>Nothing urgent. Go on with Fusion live.</li>'}</ol></div>
   <div class="row noprint"><button id="more">Start Fusion live</button><button class="ghost" id="hm">To the start page</button><button class="ghost" id="pr">Print</button></div>
@@ -1764,13 +1815,13 @@ function game(cv, out) {
   const drop = () => { if (over) return reset(); const top = tower[tower.length - 1], l = Math.max(cur.x, top.x), r = Math.min(cur.x + cur.w, top.x + top.w);
     if (r - l < 3) { over = true; if (score > best) { best = score; localStorage.setItem('fusion.game', best); } return; }
     tower.push({ x: Math.abs(l - top.x) < 4 && Math.abs(r - top.x - top.w) < 4 ? top.x : l, w: Math.abs(l - top.x) < 4 && Math.abs(r - top.x - top.w) < 4 ? top.w : r - l }); score++; speed = Math.min(7, speed + 0.2); spawn(); };
-  const hue = i => `hsl(${(222 + i * 11) % 360},62%,${54 + (i % 2) * 7}%)`;
+  const hue = i => `hsl(${(24 + i * 7) % 60 + 18},${30 + (i % 3) * 8}%,${56 + (i % 2) * 9}%)`;
   const frame = () => { if (!document.body.contains(cv)) return;
     if (!over) { cur.x += cur.v; if (cur.x < 0 || cur.x + cur.w > W) { cur.v = -cur.v; cur.x = Math.max(0, Math.min(W - cur.w, cur.x)); } }
     const shift = Math.max(0, (tower.length + 2) * BH - H + 40); g.clearRect(0, 0, W, H);
     tower.forEach((b, i) => { g.fillStyle = hue(i); g.fillRect(b.x, H - (i + 1) * BH + shift, b.w, BH - 2); });
     if (!over) { g.fillStyle = hue(tower.length); g.fillRect(cur.x, H - (tower.length + 1) * BH + shift, cur.w, BH - 2); }
-    g.fillStyle = '#1d2440'; g.font = 'bold 22px system-ui, sans-serif'; g.fillText(String(score), 14, 32);
+    g.fillStyle = '#24221f'; g.font = 'bold 22px system-ui, sans-serif'; g.fillText(String(score), 14, 32);
     if (over) { g.font = '16px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(`${score} blocks. Tap to play again`, W / 2, H / 2); g.textAlign = 'left'; }
     out.textContent = best ? `Your best: ${best}` : ''; requestAnimationFrame(frame); };
   cv.onpointerdown = e => { e.preventDefault(); drop(); }; onKey = e => { if (e.key === ' ') { e.preventDefault(); drop(); } };
@@ -1786,7 +1837,7 @@ function paperForm(k, given) { // given: the letters read from a scan, they come
   $$('[data-q]').forEach(b => b.onclick = () => { const i = +b.dataset.q, j = +b.dataset.j; pick[i] = pick[i] === j ? null : j; $$(`[data-q="${i}"]`).forEach(x => x.classList.toggle('on', +x.dataset.j === pick[i])); }); wireFiles();
   $('#bk').onclick = home; $('#ok').onclick = () => { const n = pick.filter(x => x != null).length; if (!n) return alert('Fill in your letters first.'); if (n < 30 && !confirm(`${30 - n} questions are open. Go on?`)) return; finish(k, E.unpackItems(papers()[k]), { pick, sure: Array(N30).fill(null), secs: Array(N30).fill(null), started: null }, given ? 'scan' : true); };
 }
-const fileRow = '<div class="row"><label class="btn ghost">Add photos or a PDF<input type="file" id="ph" accept="image/*,application/pdf" multiple style="display:none"></label><span class="mut small" id="phn">nothing added yet</span></div><div class="thumbs" id="thumbs"></div>';
+const fileRow = '<div class="row"><label class="btn ghost">Add photos or a PDF<input type="file" id="ph" accept="image/*,application/pdf" multiple style="display:none"></label><span class="mut" id="phn"></span></div><div class="thumbs" id="thumbs"></div>';
 function wireFiles() { const d = () => { $('#thumbs').innerHTML = FILES.filter(f => !f.pdf).map(f => `<img src="${f.data}" alt="">`).join(''); $('#phn').textContent = `${FILES.length} file${FILES.length === 1 ? '' : 's'} added${FILES.some(f => f.pdf) ? ' (' + FILES.filter(f => f.pdf).map(f => f.name).join(', ') + ')' : ''}`; }; if ($('#ph')) $('#ph').onchange = e => addFiles(e.target.files, d); if (FILES.length) d(); }
 function finish(k, items, s, paper) {
   const S = new E.Session({ pack: P, mode: 'fixed', items, calib: CAL, ab: ability(true), hist: store.get().hist }); let it, i = 0; while ((it = S.next())) { S.answer(it, s.pick[i], s.sure[i], s.secs[i] == null ? null : Math.round(s.secs[i])); i++; }
@@ -1806,8 +1857,8 @@ function results(r, fresh) {
   const items = E.unpackItems({ ctx: r.study, items: r.items }), live = r.kind === 'live', ab = new E.Ability(TOP, r.picture), wrong = items.filter(i => !i.ok).length, perQ = r.secs && !r.paper ? r.secs / r.n : 0; let last = null;
   const list = only => { last = null; return items.map((it, i) => { if (only && it.ok && it.sure !== 'guess') return ''; const st = it.ctxHtml && it.ctxHtml !== last ? `<details class="card"><summary>The study for question ${i + 1}${it.study && items.filter(x => x.study === it.study).length > 1 ? ' and the next ones' : ''}</summary>${it.ctxHtml}</details>` : ''; if (it.ctxHtml) last = it.ctxHtml; return st + review(it, i + 1); }).join(''); };
   show(`<div class="card"><h2>${live ? 'This round' : nameOf(r.kind)}: ${r.ok} of ${r.n} right${live ? '' : r.ok >= P.PASS ? ' · <span class="ok">passed</span>' : ' · you need 20 to pass'}</h2>${band(r.outlook, 'Expected on the exam now')}
-    ${perQ ? `<div class="mut small" style="margin-top:6px">${ms(perQ)} minutes per question. The exam gives you 5:00.</div>` : ''}</div>
-  ${r.paper === 'scan' ? '<div class="card noprint"><h2>Graded from your scan</h2><div>You sent this exam as a scan. It is graded already, and the feedback comes by email.</div></div>' : ''}${live || r.paper === 'scan' ? '' : FusionHub.key() ? '<div class="card noprint"><b>Saved in your Fusion account.</b> You do not have to send anything: your tutor sees it too.</div>' : `<div class="card noprint"><h2>Send it in</h2><div>Your answers are checked already, see below. Send the exam to get feedback on your mistakes and a plan for the next days.${r.paper ? '' : ' You can add photos of your scrap paper, then you get feedback on your calculations too.'}</div>${fileRow}<div class="row"><button id="snd">Send ${nameOf(r.kind).toLowerCase().replace(/ ([ab])$/, (_, c) => ' ' + c.toUpperCase())}</button></div></div>`}
+    ${perQ ? `<div class="mut" style="margin-top:8px">${ms(perQ)} per question · the exam gives you 5:00</div>` : ''}</div>
+  ${r.paper === 'scan' ? '<div class="card noprint"><h2>Graded from your scan</h2><div>You sent this exam as a scan. It is graded already, and the feedback comes by email.</div></div>' : ''}${live || r.paper === 'scan' ? '' : FusionHub.key() ? '' : `<div class="card noprint"><h2>Send it in</h2><div>Your answers are checked already, see below. Send the exam to get feedback on your mistakes and a plan for the next days.${r.paper ? '' : ' You can add photos of your scrap paper, then you get feedback on your calculations too.'}</div>${fileRow}<div class="row"><button id="snd">Send ${nameOf(r.kind).toLowerCase().replace(/ ([ab])$/, (_, c) => ' ' + c.toUpperCase())}</button></div></div>`}
   ${Object.keys(r.slips || {}).length ? `<div class="card"><h2>Mistakes to get rid of first</h2>${slipCards(r.slips) || '<div class="mut">Nothing that came back.</div>'}</div>` : ''}
   <div class="card"><h2>Per topic</h2>${topicTable(ab, r.topics)}<h3>Read again first</h3><ol style="margin:4px 0 0;padding-left:22px">${studyNext(ab) || '<li>Nothing urgent. Go on with Fusion live.</li>'}</ol></div>
   <div class="row noprint">${live ? '<button id="more">Another round</button>' : '<button id="more">Start Fusion live</button>'}<button class="ghost" id="hm">To the start page</button>${live && !FusionHub.key() ? '<button class="ghost" id="snd">Send this round</button>' : ''}<button class="ghost" id="pr">Print</button></div>
@@ -1823,8 +1874,8 @@ function live(only) {
   const head = () => `<div class="card" style="padding:12px 18px">${band(S.outlook())}</div>`;
   const end = () => { if (!S.items.length) return home(); const rec = record(S, 'live', { started, only: only || null }); save(h => { delete h.openLive; addSession(h, rec); }); results(rec, true); syncUp(); };
   const next = () => { it = S.next(); if (!it) return end(); let pick = null, sure = null; t0 = Date.now();
-    const draw = () => { const y = window.scrollY; show(head() + `<div class="two ${it.ctxHtml ? 'has' : ''}">${study(it, it.sameStudy ? 'The same study as before' : '')}<div class="card"><div class="mut small">Question ${S.items.length + 1} of ${S.n} · ${P.TOPICS[it.topic]}</div><div class="qtext">${it.stem}</div>${options(it, false, pick)}${pick != null ? sureRow(sure) : ''}
-      <div class="row"><button id="chk" ${pick == null ? 'disabled' : ''}>Check</button><button class="ghost" id="dk">I do not know</button>${toolBtn}<button class="ghost" id="stop">Stop here</button></div></div></div>`, !!it.ctxHtml); window.scrollTo(0, y);
+    const draw = () => { const y = window.scrollY; show(head() + `<div class="two ${it.ctxHtml ? 'has' : ''}">${study(it, it.sameStudy ? 'The same study as before' : '')}<div class="card"><div class="eyebrow">Question ${S.items.length + 1} of ${S.n} · ${P.TOPICS[it.topic]}</div><div class="qtext">${it.stem}</div>${options(it, false, pick)}${pick != null ? sureRow(sure) : ''}
+      <div class="row"><button id="chk" ${pick == null ? 'disabled' : ''}>Check</button><button class="ghost" id="dk">I do not know</button></div><div class="row sub">${toolBtn}<button class="ghost" id="stop">Stop here</button></div></div></div>`, !!it.ctxHtml); window.scrollTo(0, y);
       const choose = j => { pick = j; draw(); }; $$('[data-o]').forEach(b => b.onclick = () => choose(+b.dataset.o)); $$('[data-u]').forEach(b => b.onclick = () => { sure = sure === b.dataset.u ? null : b.dataset.u; draw(); });
       $('#chk').onclick = () => check(pick, sure); $('#dk').onclick = () => check(null, null); $('#stop').onclick = () => { S.given--; S.stop(); end(); };
       onKey = e => { const j = 'abcd'.indexOf(e.key.toLowerCase()); if (j >= 0) choose(j); else if (e.key === 'Enter' && pick != null && e.target.tagName !== 'BUTTON') check(pick, sure); }; };
