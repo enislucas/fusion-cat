@@ -1506,13 +1506,188 @@ ${r} :is(.card,nav a){box-shadow:0 1px 2px ${c.sh}.05),0 14px 34px -20px ${c.sh}
   }
   const again = () => { paint(); if (last) put(last); };
   root.FusionLook = {
-    own(k, t) { const o = W && W[k]; return o && typeof o[t] === 'string' ? attr(o[t]) : null; }, // something else of this student's own, for example `where`: the lesson and the chapter of a topic
+    own(k, t) { const o = W && W[k]; return o && typeof o[t] === 'string' ? attr(o[t]) : null; },
+    list(k) { const o = W && W[k]; return Array.isArray(o) ? o.filter(x => typeof x === 'string' && /^\w+$/.test(x)) : []; }, // for example `practise`: the question types the tutor asked for, for this student only
+    // something else of this student's own, for example `where`: the lesson and the chapter of a topic
     use(w) { const v = valid(w) ? w : null; if (JSON.stringify(v) === JSON.stringify(W)) return; W = v; node = null; again(); },
     home(n, box) { last = { n: n || 0, box }; if (W) put(last); }, // box: the first thing on the start page that comes under the banner
     end(n, box) { if (!W || plain() || !W.end) return; const e = el('div', `lookend look-${W.look} noprint`, fill(pick(W.end, n - 1), n)); if (W.lang) e.lang = W.lang; box.before(e); }
   };
   paint(); if (root.FusionHub && FusionHub.look) FusionLook.use(FusionHub.look(FusionLook.use));
 })(window);
+
+/* A worked solution as steps instead of one dense paragraph. Presentation only: FusionSolution.html(sol) takes the HTML string of a
+   solution and gives the same words, in the same order, with blocks around them:
+   - every sentence is a step on its own line, a line the author broke himself (<br>) starts a new group;
+   - a real calculation (a chain with "=", a matrix) stands on its own quiet plate and breaks before "=" on a narrow screen;
+   - "Slope:" at the start of a step is its label, "Check:" or "Not ...:" makes a step a quiet remark, the closing result stands apart;
+   - tables, code, drawings and lists stay exactly as they are.
+   Nothing is split inside brackets, inside markup or after an abbreviation. Markup that is not balanced comes back untouched.
+   test/test_solution.js proves for every question type that no word is lost, added or moved. */
+(function (root) {
+  'use strict';
+  const BLOCK = /^(table|pre|ul|ol|div|svg|p|h[1-6]|blockquote|figure|details|section|hr)$/, VOID = /^(br|hr|img|input|wbr)$/;
+  const ABBR = /^(e\.g|i\.e|s\.t|w\.r\.t|a\.o|vs|cf|approx|resp|std|sig|etc|eq|fig|nr|no|ca|ch|sec|par|p|pp|vol|ex|dr|mr|mrs|ms|prof|st|d\.w\.z|o\.a|m\.b\.t|i\.p\.v|t\.o\.v|z\.o\.z|a\.d\.h\.v|m\.a\.w|n\.a\.v|t\.a\.v|bijv|bv|blz|art|enz|dhr|mevr|incl|excl|min|max|sr|sv)$/i;
+  const NOTE = /^(((quick )?check( with [^:.]{1,30})?|check it|checking|controle|careful|careful with|note|the trap|a trap|trap|a common slip|watch out|remember|beware|mind|tip|let op|de valkuil|valkuil|onthoud|what the exam wants to see|wat het examen wil zien):)/i;
+  const LAST = /^(so|hence|therefore|thus|together|answer|the answer|in total|total|sum|conclusion|dus|daarom|samen|antwoord|conclusie)\b/i;
+  const NEXT = /^(so|and|or|because|which|with|for|since|when|if|that|gives|then|hence|but|where|by|as|not|subject|under|dus|en|of|want|omdat|dan|waar|met|maar|→|⇒|\()/i;
+  const NAMES = /^(det|rank|dim|nul|col|row|ln|log|exp|sqrt|max|min|proj|span|sin|cos|tr|pdp|adj)$/i, SMALL = /^(a|i|so|in|is|if|it|at|on|no|we|by|to|or|of|as|an|be|do|he|me|my|up|us|en|de|je|ze|er|al|om|na|te|ja|nu|ik|op|af|uw)$/i;
+  const REL = /[=≈≤≥≠<>]/, OPER = /^[+\-−–·*×/=≈≠≤≥<>|±:→⇒∈∩∪]+$/;
+  const VALUE = /^[(−+-]?[\d.,]+(\/\d+)?\)?\s*(%|€|\p{L}+)?$/u;
+
+  const ent = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;|&thinsp;/g, ' ').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+  const seen = h => ent(h.replace(/<b class="sl">[\s\S]*?<\/b>/g, '').replace(/<[^>]+>/g, '')); // what the reader sees of a piece
+
+  /* the pieces at the outer level: words, inline elements (never opened), blocks and breaks; null when the tags do not balance */
+  function pieces(h) {
+    const out = [], re = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/g, stack = []; let at = 0, from = 0, m;
+    const text = s => { for (const w of s.matchAll(/([ \t\r\f]*)(\n|[^\s]+|$)/g)) if (w[0]) { if (w[2] === '\n') out.push({ t: 'br', sp: '' }); else out.push({ t: w[2] ? 'w' : 'sp', sp: w[1], h: w[2] }); } };
+    while ((m = re.exec(h))) {
+      const [all, close, name] = m, tag = name && name.toLowerCase(); if (!tag) return null; // a comment: leave it all alone
+      if (!stack.length) { text(h.slice(at, m.index)); from = m.index; }
+      const single = VOID.test(tag) || /\/$/.test(m[3]);
+      if (close) { if (stack.pop() !== tag) return null; } else if (!single) stack.push(tag);
+      if (!stack.length) {
+        const html = h.slice(from, re.lastIndex), top = /^<([a-zA-Z][\w-]*)/.exec(html)[1].toLowerCase();
+        if (top === 'br') out.push({ t: 'br', sp: '' });
+        else { const cls = (/^<[^>]*?\bclass="([^"]*)"/.exec(html) || [])[1] || '';
+          out.push({ t: BLOCK.test(top) || (cls !== 'mat' && /<(pre|ul|ol|div|p|svg|br)\b/i.test(html)) || (/<table/i.test(html) && !/class="mat"/.test(html)) ? 'block' : 'el', sp: '', h: html, tag: top, cls }); }
+        at = re.lastIndex;
+      }
+    }
+    if (stack.length) return null; text(h.slice(at));
+    const res = []; let sp = ''; for (const p of out) { if (p.t === 'sp') { sp += p.sp; continue; } p.sp = sp + p.sp; sp = ''; if (p.t === 'w' || p.t === 'el') { p.v = seen(p.h); if (p.tag === 'b' && !p.cls && p.v.length < 19 && /\s/.test(p.v)) p.h = `<span class="fs-b">${p.h}</span>`; } res.push(p); } // "k = 3" stays in one piece
+    return res;
+  }
+
+  /* pieces that touch belong together: "<i>X</i><sub>1</sub>," is one word */
+  function words(ps) {
+    const out = []; for (const p of ps) { const l = out[out.length - 1]; if (l && p.sp === '' && !/^&?nbsp/.test(p.h)) { l.ps.push(p); l.h += p.h; l.v += p.v; } else out.push({ ps: [p], sp: p.sp, h: p.h, v: p.v }); }
+    let d = 0; for (const w of out) { w.d0 = d; for (const c of w.v) { if ('([{'.includes(c)) d++; else if (')]}'.includes(c)) d = Math.max(0, d - 1); } w.d = d; w.m = isMath(w); }
+    out.forEach((w, i) => { if (!/^\(*[AaIi]\)*[,;:.]?$/.test(w.v)) return; const p = out[i - 1], n = out[i + 1]; w.m = !!(n && /^[=≈≤≥≠<>+−·⇔]$/.test(n.v) && w.v.length < 3) || !!(p && p.m && (OPER.test(p.v) || NAMES.test(p.v))); }); // "A = ..." is the matrix, "A swap" is not
+    const op = w => !!w && /^[=≈+−–*·×/]$/.test(w.v); out.forEach((w, i) => { if (!w.m && /^\(*\p{L}+\)*[,;.]?$/u.test(w.v) && w.ps.every(p => p.t === 'w') && (!i || op(out[i - 1])) && (op(out[i + 1]) || (i > 1 && (i === out.length - 1 || /[).,;]$/.test(w.v))))) w.m = true; }); // Odds / (1 + Odds)
+    out.open = d; return out;
+  }
+  const isEl = (p, re) => p.t === 'el' && re.test(p.cls);
+  function isMath(w) {
+    if (w.ps.some(p => p.t === 'el' && (p.tag === 'code' || /\bmut\b/.test(p.cls)))) return false;
+    if (w.ps.some(p => isEl(p, /^(m|m nw|mat|fr|rt)$/))) return !w.ps.some(p => p.t === 'w' && /\p{L}{3,}/u.test(p.v));
+    const b = w.ps.find(p => p.t === 'el' && p.tag === 'b' && !p.cls); if (b && (VALUE.test(b.v.trim()) || (/\d/.test(b.v) && !/\p{L}{2,}/u.test(b.v)))) return true; if (b && !/^\S{1,14}$/.test(b.v)) return false;
+    const v = w.ps.map(p => (/^su[bp]$/.test(p.tag || '') && w.ps.length > 1 ? '' : p.v)).join('').replace(/[,;:.!?]+$/, ''); if (!v) return false; if (w.ps.length > 1 && w.ps.some(p => p.tag === 'sub') && /^\(*[\p{L}\d]{1,3}\)*$/u.test(v)) return true; // F with inc under it if (OPER.test(v)) return true;
+    for (const run of v.replace(/ᵀ/g, ' ').match(/\p{L}+/gu) || []) if (run.length > 2 && !NAMES.test(run) && !/^[A-Z]{2,3}$/.test(run)) return false;
+    if (/^\(*\p{L}+\((?!s\))/u.test(v)) return true; // f(x), det(A
+    if (/[^\p{L}\p{N}\s'’"“”.,;:!?()-]/u.test(v) || /[\d²³¹⁰-⁹₀-₉⁻ᵀ]/.test(v)) return true;
+    return !SMALL.test(v) && /^\(*\p{L}{1,2}\)*'*$/u.test(v) ? /^\(*\p{L}\)*'*$/u.test(v) || /\p{Lu}/u.test(v) : /^\(*\p{L}(\(\p{L}\))?\)*'*$/u.test(v) && !SMALL.test(v) || NAMES.test(v);
+  }
+
+  /* one line of the author cut into sentences */
+  function sentences(ws) {
+    if (ws.open) return [ws]; // brackets that never close: hands off
+    const out = [[]]; ws.forEach((w, i) => {
+      const cur = out[out.length - 1], n = ws[i + 1]; cur.push(w); if (!n || w.d) return;
+      const tail = w.v.replace(/["”’')\]]+$/, ''); if (!/[.!?]$/.test(tail)) return;
+      const bare = tail.replace(/^["“‘'(\[]+/, '').replace(/[.!?]+$/, ''); if (/\.$/.test(tail) && (ABBR.test(bare) || (cur.length === 1 && /^(\d{1,2}|[A-Za-z])$/.test(bare)))) return;
+      if (/…$/.test(tail) && !/\p{Lu}/u.test(n.v[0] || '')) return;
+      const low = /^["“‘'(\[]*\p{Ll}/u.test(n.v); if (low && !(n.ps[0].t === 'el' || n.m)) return; // "nrow counts" after a full stop stays; x, <code>…</code> may open a sentence
+      if (n.ps[0].t === 'w' && /^[.,;:)=]/.test(n.v)) return;
+      out.push([]);
+    }); return out.filter(s => s.length);
+  }
+
+  const denied = s => { if (!/^(Not|Niet)$/.test(s[0].v)) return false; const i = s.findIndex(w => !w.d && /:$/.test(w.v)); return i > 0 && s.slice(1, i + 1).every(w => w.m || w.ps[0].tag === 'code'); }; // "Not 18/(6x): ..."
+  const note = s => NOTE.test(vis(s)) || denied(s) || (/^\(/.test(s[0].v) && s.every((w, i) => (i < s.length - 1 ? w.d > 0 : /\)[.!?]?$/.test(w.v)))); // a remark, or a whole sentence between brackets
+  const raw = ws => ws.map((w, i) => (i ? w.sp : '') + w.h).join(''), vis = ws => ws.map((w, i) => (i ? w.sp || '' : '') + w.v).join('').trim();
+  const div = (c, h) => `<div class="${c}">${h}</div>`;
+
+  /* a chain breaks before a relation sign: every "= part" is one piece that wraps as a whole */
+  function chain(h) {
+    const ps = pieces(h); if (!ps || ps.some(p => p.t === 'br' || p.t === 'block')) return h;
+    const ws = words(ps), into = p => { const m = p.cls === 'm' && /^(<span class="m">)([\s\S]*)(<\/span>)$/.exec(p.h); return m ? m[1] + chain(m[2]) + m[3] : p.h; }; let out = '', open = false;
+    const upto = i => { let n = 0; for (let j = i; j < ws.length && (j === i || ws[j].d0 || !/^[=≈≤≥⇔]$/.test(ws[j].v)); j++) { n += ws[j].v.length + 1; if (!ws[j].d && /[,;]$/.test(ws[j].v)) break; } return n; };
+    ws.forEach((w, i) => {
+      if (i && !w.d0 && /^[=≈≤≥⇔]$/.test(w.v)) { const n = upto(i); out += (open ? '</span>' : '') + w.sp + `<span class="${n < 29 ? 'fs-q' : n < 75 ? 'fs-q fs-w' : 'fs-w'}">`; open = true; } else if (i) out += w.sp;
+      out += w.ps.map(into).join(''); if (open && !w.d && /[,;]$/.test(w.v)) { out += '</span>'; open = false; }
+    }); return out + (open ? '</span>' : '');
+  }
+
+  /* the calculations of one sentence: [from, to) of the words that form a chain worth its own line */
+  function runs(ws, brief) { // brief: a step that fits on one line keeps its small sums in the line
+    const out = []; let i = 0;
+    while (i < ws.length) {
+      if (!ws[i].m) { i++; continue; }
+      let j = i; const d = ws[i].d0; while (j < ws.length && ws[j].m) { const w = ws[j++]; if (w.d === d && /[,;:.!?]$/.test(w.v)) break; }
+      let a = i, b = j; i = j;
+      while (a < b && OPER.test(ws[a].v)) a++; const lone = w => /^\(*\p{L}\)*$/u.test(w.v); while (a < b - 1 && lone(ws[a]) && !OPER.test(ws[a + 1].v)) a++;
+      if (b - a < 1 || d || ws[b - 1].d !== d || OPER.test(ws[b - 1].v)) continue;
+      const v = vis(ws.slice(a, b)), rel = (v.match(/[=≈≤≥≠<>]/g) || []).length, matrix = ws.slice(a, b).some(w => /class="mat"/.test(w.h)); if (!rel && !(matrix && b - a === 1)) continue;
+      const n = ws[b], tied = n && !/[,;:.!?]$/.test(ws[b - 1].v) && !NEXT.test(n.v); if (/^[=≈≤≥≠<>]/.test(v)) continue; // "= 5500 euro a year": the words after it belong to it
+      out.push({ a, b, tied, sum: matrix || v.length > 17, long: matrix || v.length > 29 });
+    }
+    const res = []; for (let k = 0; k < out.length;) { let l = k; while (out[l + 1] && out[l + 1].a === out[l].b) l++; // "x + y ≥ 3, 2x ≥ 5, y ≥ 0": a row of conditions stays together
+      if (l - k > 1 && !out[l].tied) res.push([out[k].a, out[l].b]); else for (let q = k; q <= l; q++) if (out[q].sum && !out[q].tied) res.push([out[q].a, out[q].b]); k = l + 1; }
+    return brief && !out.some(o => o.long && !o.tied) ? [] : res;
+  }
+
+  /* one step: its label, its words and its calculations, each on their own line */
+  function step(ws, cls, result) {
+    let head = '', k = 0; const all = vis(ws);
+    for (let i = 0; i < Math.min(5, ws.length - 1); i++) { const w = ws[i]; if (w.m && !(i && /^\d{0,2}:?$|^[A-Z]:$/.test(w.v)) || w.d || w.ps.some(p => p.t === 'el' && p.tag !== 'b') || /[.,;!?]$/.test(w.v)) break;
+      if (/:$/.test(w.v)) { const l = vis(ws.slice(0, i + 1)); if (l.length <= 22 && i < 3 && /^["“]?[\p{Lu}\d]/u.test(l) && !ws.some((x, j) => j > i && /:$/.test(x.v) && j > i + 1 && ws[j - 1].v === ws[0].v)) k = i + 1; break; } }
+    if (k) head = `<span class="fs-k">${raw(ws.slice(0, k))}</span>`;
+    const rest = ws.slice(k), lines = [], join = (h, s) => (h ? h + (s[0] ? s[0].sp || ' ' : '') : '') + raw(s);
+    const semis = rest.reduce((a, w, i) => (!w.d && /;$/.test(w.v) && i < rest.length - 1 ? [...a, i + 1] : a), []);
+    if (semis.length > 1 && all.length > 70) { // "corner: value; corner: value; ...": a small list
+      const cut = [0, ...semis, rest.length], parts = cut.slice(1).map((e, i) => rest.slice(cut[i], e)); let lead = 0;
+      if (!k) { const c = parts[0].findIndex(w => !w.d && /:$/.test(w.v) && !w.m); if (c >= 0 && c < parts[0].length - 1) lead = c + 1; }
+      if (lead) lines.push(div('fs-t', raw(parts[0].slice(0, lead)))); else if (head) lines.push(div('fs-t', head));
+      parts[0] = parts[0].slice(lead); return div(cls, lines.join('') + parts.map(p => div('fs-i', raw(p))).join(''));
+    }
+    const rs = runs(rest, all.length < 59);
+    if (!rs.length) { const whole = !k && rest.every(w => w.m) && REL.test(all) && all.length > 12; return div(cls, div(whole ? 'fs-c' : 'fs-t', whole ? chain(raw(rest)) : join(head, rest))); }
+    let at = 0; rs.forEach(([a, b], i) => {
+      const lead = rest.slice(at, a), lv = vis(lead); let pre = '', used = head && !at;
+      if (lv.length > 16 || (used && lv) || lead.some(w => w.m)) { lines.push(div('fs-t', join(used ? head : '', lead))); used = false; } else pre = (used ? head : '') + (lv ? `<span class="fs-l">${raw(lead)}</span>` : '');
+      const next = rs[i + 1] ? rs[i + 1][0] : rest.length, tail = rest.slice(b, next), tv = vis(tail); let e = b, post = '';
+      if (tail.length && !rs[i + 1] && tv.length <= 14 && !(result && /<b>/.test(raw(tail)))) { post = tail[0].sp + (tail.some(w => w.m) ? raw(tail) : `<span class="fs-l">${raw(tail)}</span>`); e = next; }
+      lines.push(div('fs-c', (pre ? pre + (rest[a].sp || ' ') : '') + chain(raw(rest.slice(a, b))) + post)); at = e;
+    });
+    if (at < rest.length) { const s = rest.slice(at), v = vis(s); lines.push(div(/^\([^()]*\)[.,]?$/.test(v) ? 'fs-t fs-l' : 'fs-t', raw(s))); } return div(cls, lines.join(''));
+  }
+
+  function html(sol) {
+    const src = String(sol == null ? '' : sol); let ps; try { ps = pieces(src); } catch (e) { ps = null; } if (!ps) return src;
+    const groups = [[]]; for (const p of ps) { if (p.t === 'br') groups.push([]); else if (p.t === 'block') groups.push(p, []); else groups[groups.length - 1].push(p); }
+    const parts = groups.filter(g => !Array.isArray(g) || g.length).map(g => (Array.isArray(g) ? sentences(words(g)) : g)); if (!parts.length) return src;
+    const text = parts.filter(Array.isArray), total = text.reduce((n, g) => n + g.length, 0), plain = g => g.every(s => s.every(w => w.ps.every(p => p.t === 'w') && !/[=<>√²]/.test(w.v)));
+    const quiet = g => text.length > 1 && note(g[0]), hush = (g, s) => note(s) || quiet(g); // "The trap: ..." keeps its whole line quiet
+    const out = []; let end = null; for (const g of text) for (const s of g) if (!hush(g, s)) end = s;
+    const last = parts[parts.length - 1], sure = end && total > 1 && Array.isArray(last) && last.includes(end) && last.slice(last.indexOf(end) + 1).every(s => hush(last, s)); // the last step, but for remarks
+    const told = s => s.some(w => w.ps.some(p => p.t === 'el' && p.tag === 'b' && !p.cls && (VALUE.test(p.v.trim()) || REL.test(p.v)))); // an answer the author made bold
+    const result = sure && (LAST.test(vis(end)) || (told(end) && !text.some(g => g.some(s => s !== end && told(s))))) ? end : null;
+    parts.forEach((g, i) => {
+      if (!Array.isArray(g)) { out.push(g.h); return; }
+      const big = i && Array.isArray(parts[i - 1]) && (g.length > 1 || parts[i - 1].length > 1) ? ' fs-g' : '';
+      if (plain(g) && g.length < 3 && total < 3) { out.push(div('fs-s' + big, div('fs-t', raw(g.flat())))); return; } // two sentences of plain words are a paragraph, not steps
+      g.forEach((s, j) => { const v = vis(s), num = !j && /^\(?\d{1,2}[.)]\s/.test(v); out.push(step(s, 'fs-s' + (j ? '' : big) + (num ? ' fs-h' : '') + (s === result ? ' fs-r' : hush(g, s) ? ' fs-n' : ''), s === result)); });
+    });
+    return div('fsol', out.join(''));
+  }
+
+  const css = `
+.fsol{line-height:1.55}.sol>b:has(+.fsol),.sol>b:has(+br+.fsol){display:block;font-size:13.5px;font-weight:500;color:var(--mut);margin-bottom:6px}.sol>b+br:has(+.fsol){display:none}
+.fs-s{margin-top:.6em}.fs-s.fs-g{margin-top:1em}.fsol>:first-child{margin-top:0}.fsol>:last-child{margin-bottom:0}
+.fs-k{font-weight:600}.fs-k b{font-weight:inherit}.fs-b{white-space:nowrap}.fs-l{color:var(--mut)}
+.fs-c{margin:.4em 0;padding:.5em .85em .5em 2.05em;text-indent:-1.2em;background:var(--card);border-radius:12px;overflow-x:auto;font-variant-numeric:tabular-nums}
+.fs-c *{text-indent:0}.fs-q{display:inline-block;max-width:100%}@media(max-width:620px){.fs-w{display:inline}}.fs-s>.fs-c:first-child{margin-top:0}.fs-s>.fs-c:last-child{margin-bottom:0}
+.fs-i{padding-left:1.1em;margin-top:.2em}.fs-h>.fs-t:first-child{padding-left:1.3em;text-indent:-1.3em}.fs-h>.fs-t *{text-indent:0}.fs-h>:not(:first-child){margin-left:1.3em}
+.fsol .fr{display:inline-block;vertical-align:middle;text-align:center;line-height:1.25;margin:0 .15em;font-size:.94em;text-indent:0;white-space:nowrap}.fsol .fr>span{display:block;padding:0 .25em}.fsol .fr>.sl{display:block;height:0;overflow:hidden}.fsol .fr>span:first-child{border-bottom:1.2px solid currentColor}.fsol .sl{font-size:0;font-weight:400}
+.fs-n{color:var(--mut);font-size:.94em}.fs-n .fs-k{font-weight:500}
+.fs-r{border-top:1px solid var(--edge,var(--line));padding-top:.7em;margin-top:.85em!important}
+@media print{.fs-s{break-inside:avoid;margin-top:.35em}.fs-s.fs-g{margin-top:.6em}.fs-c{padding-top:.15em;padding-bottom:.15em;background:none;border-left:1.5px solid var(--edge,#ccc);border-radius:0;overflow:visible}}`;
+  if (typeof document !== 'undefined' && document.head) { const st = document.createElement('style'); st.id = 'fs-css'; st.textContent = css; document.head.append(st); }
+  const api = { html, css, seen };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FusionSolution = api;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* Fusion engine 1.0: course-neutral. A course pack gives topics, question families and an exam blueprint; this file gives
    the measurement, the choice of the next question, the papers and the memory between sessions.
@@ -1834,7 +2009,8 @@ const options = (it, done, pick) => it.opts.map((o, j) => done
   : `<button class="opt ${j === pick ? 'sel' : ''}" data-o="${j}" aria-pressed="${j === pick}"><b class="k">${LET[j]}</b><span>${o.t}</span></button>`).join('');
 const sureRow = v => `<div class="sure"><span class="mut">How sure?</span>&nbsp; ${[['sure', 'sure'], ['half', 'not quite'], ['guess', 'a guess']].map(([k, t]) => `<button class="ghost" data-u="${k}" aria-pressed="${v === k}" style="${v === k ? 'background:var(--acc);color:#fff' : ''}">${t}</button>`).join('')}</div>`;
 const study = (it, tag) => (it.ctxHtml ? `<div class="card study">${tag ? `<span class="tag">${tag}</span>` : ''}${it.ctxHtml}</div>` : '');
-function review(it, n) { return `<div class="card"><div class="eyebrow">Question ${n} · ${P.TOPICS[it.topic]}${it.secs ? ` · ${ms(it.secs)} min` : ''} · ${it.ok ? '<span class="ok">✓ right</span>' : it.pick == null ? '<span class="bad">left open</span>' : '<span class="bad">✗ not right</span>'}${it.ok && it.sure === 'guess' ? ' (a guess)' : ''}</div><div class="qtext">${it.stem}</div>${options(it, true, it.pick)}<div class="sol"><b>Solution.</b><br>${it.sol}</div></div>`; }
+const neat = h => (window.FusionSolution ? FusionSolution.html(String(h || '')) : '<br>' + (h || '')); // a solution as steps (solution.js)
+function review(it, n) { return `<div class="card"><div class="eyebrow">Question ${n} · ${P.TOPICS[it.topic]}${it.secs ? ` · ${ms(it.secs)} min` : ''} · ${it.ok ? '<span class="ok">✓ right</span>' : it.pick == null ? '<span class="bad">left open</span>' : '<span class="bad">✗ not right</span>'}${it.ok && it.sure === 'guess' ? ' (a guess)' : ''}</div><div class="qtext">${it.stem}</div>${options(it, true, it.pick)}<div class="sol"><b>Solution.</b>${neat(it.sol)}</div></div>`; }
 function tablesDialog() {
   const C = ['1', '2', '3', '4', '5', '6', '8', '12', '24', '∞'], F = Object.entries(ST.FTAB).sort((a, b) => (a[0] === 'inf' ? 1 : b[0] === 'inf' ? -1 : a[0] - b[0])), d = $('#dlg'), fx = s => `<div class="fx">${s}</div>`;
   d.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:start;gap:10px"><h2>Formulas and tables</h2><button class="ghost" id="dx">Close</button></div><div class="mut small">The exam gives you a formula sheet and tables with these too.</div>
@@ -1984,7 +2160,7 @@ function mockOpen(k, at) {
       <div class="card"><div class="eyebrow">Question ${s.at + 1} of 30</div><div class="qtext">${Q[s.at].stem}</div>
       <div style="margin:14px 0 8px;font-weight:500">Write your answer and how you got it</div>
       <textarea class="ansbox" id="ans" maxlength="5000" placeholder="The calculation, or one or two lines why">${esc(s.text[s.at] || '')}</textarea>
-      <div class="row" style="margin-top:10px"><label class="phbtn">${CAM}Add picture<input type="file" id="phin" accept="image/*" multiple style="display:none"></label></div><div class="thumbs" id="thumbs"></div>
+      <div class="row" style="margin-top:10px"><label class="phbtn">${CAM}Add picture<input type="file" id="phin" accept="image/*" multiple style="display:none"></label><span class="mut">On paper? A picture is enough.</span></div><div class="thumbs" id="thumbs"></div>
       <div class="row">${s.at ? '<button class="ghost" id="pv">Back</button>' : ''}${s.at < 29 ? '<button id="nx">Next</button>' : '<button id="fin">Finish the exam</button>'}<button class="ghost" id="fl">${s.flag[s.at] ? 'Unmark' : 'Mark for later'}</button></div>
       <div class="row sub">${toolBtn}${s.at < 29 ? '<button class="ghost" id="fin">Finish the exam</button>' : ''}<button class="ghost" id="out">Stop for now</button></div></div></div>`, !!it.ctxHtml);
     paintBar(); thumbs(); scene = () => ({ go: k, sid: s.sid, q: s.at + 1, question: textOf(Q[s.at].stem), typed: [s.text[s.at] || ''], photos: s.ph[s.at] });
@@ -2049,7 +2225,7 @@ function openResults(r) {
     return `<div class="card"><div class="eyebrow">Question ${i + 1} · ${P.TOPICS[it.topic]} · <span class="mk ${c[0]}">${c[1]}</span></div><div class="qtext">${q.stem || it.stem}</div>
       <div class="mut" style="margin-top:10px">Your answer</div><div class="yours">${esc((r.answers || [])[i] || '') || '<span class="mut">(nothing typed)</span>'}</div><div class="thumbs" data-ph="${i + 1}"></div>
       ${m && m.n ? `<div class="note" style="margin-top:8px">${esc(m.n)}</div>` : ''}
-      <details style="margin-top:8px" ${m && m.c === 'green' ? '' : 'open'}><summary>The model answer</summary><div style="margin-top:4px"><b>${q.final || ''}</b></div><div class="small" style="margin-top:4px">${q.working || ''}</div></details></div>`; };
+      <details style="margin-top:8px" ${m && m.c === 'green' ? '' : 'open'}><summary>The model answer</summary><div style="margin-top:4px"><b>${q.final || ''}</b></div><div class="small" style="margin-top:4px">${neat(q.working)}</div></details></div>`; };
   let last = null; const list = only => { last = null; return items.map((it, i) => { if (only && !bad(i)) return ''; const st = it.ctxHtml && it.ctxHtml !== last ? `<details class="card"><summary>The study for question ${i + 1}</summary>${it.ctxHtml}</details>` : ''; if (it.ctxHtml) last = it.ctxHtml; return st + one(it, i); }).join(''); };
   const wrong = items.filter((_, i) => bad(i)).length;
   show(`<div class="card"><h2>${nameOf(r.kind)}: ${r.ok} of ${r.n} right${r.ok >= P.PASS ? ' · <span class="ok">passed</span>' : ' · you need 20 to pass'}</h2>${band(r.outlook, 'Expected on the exam now')}
@@ -2138,7 +2314,7 @@ function live(only) {
       onKey = e => { const j = 'abcd'.indexOf(e.key.toLowerCase()); if (j >= 0) choose(j); else if (e.key === 'Enter' && pick != null && e.target.tagName !== 'BUTTON') check(pick, sure); }; };
     draw(); window.scrollTo(0, 0); };
   const check = (pick, sure) => { S.answer(it, pick, sure, Math.round((Date.now() - t0) / 1000)); keepPicture(S); save(h => { h.openLive = record(S, 'live', { started, only: only || null }); }); const f = it.slip && P.SLIPS[it.slip], again = it.slip && (S.hist.slips[it.slip] || 0) >= 2, last = S.items.length >= S.n;
-    show(head() + `<div class="two ${it.ctxHtml ? 'has' : ''}">${study(it)}<div><div class="card"><h2>${it.ok ? '<span class="ok">✓ Right</span>' : `<span class="bad">✗ The answer is ${LET[it.key]}</span>`}</h2>${!it.ok && pick != null && it.opts[pick].why ? `<p><b>You chose ${LET[pick]}.</b> ${it.opts[pick].why}</p>` : ''}<div class="sol" style="margin-top:0"><b>Solution.</b><br>${it.sol}</div>${again && f ? `<div class="slip"><b>${f[0]}</b>, this happened before. ${f[1]}</div>` : ''}<div class="row"><button id="nx">${last ? 'See how it went' : 'Next question'}</button>${last || it.ok ? '' : '<button class="ghost" id="tw">Try one like it</button>'}${last ? '' : '<button class="ghost" id="stop">Stop here</button>'}</div></div>
+    show(head() + `<div class="two ${it.ctxHtml ? 'has' : ''}">${study(it)}<div><div class="card"><h2>${it.ok ? '<span class="ok">✓ Right</span>' : `<span class="bad">✗ The answer is ${LET[it.key]}</span>`}</h2>${!it.ok && pick != null && it.opts[pick].why ? `<p><b>You chose ${LET[pick]}.</b> ${it.opts[pick].why}</p>` : ''}<div class="sol" style="margin-top:0"><b>Solution.</b>${neat(it.sol)}</div>${again && f ? `<div class="slip"><b>${f[0]}</b>, this happened before. ${f[1]}</div>` : ''}<div class="row"><button id="nx">${last ? 'See how it went' : 'Next question'}</button>${last || it.ok ? '' : '<button class="ghost" id="tw">Try one like it</button>'}${last ? '' : '<button class="ghost" id="stop">Stop here</button>'}</div></div>
       <div class="card"><div class="qtext">${it.stem}</div>${options(it, true, it.pick)}</div></div></div>`, !!it.ctxHtml);
     $('#nx').onclick = () => next(); if ($('#tw')) $('#tw').onclick = () => next(S.twin(it)); /* fix it now: the same type once more */ if ($('#stop')) $('#stop').onclick = () => { S.stop(); end(); }; onKey = e => { if ((e.key === 'Enter' || e.key === 'ArrowRight') && e.target.tagName !== 'BUTTON') next(); }; };
   next();
@@ -2151,7 +2327,7 @@ function printPapers(ks, withKey) {
     const q = items.map((it, i) => { const n = items.filter(x => x.study && x.study === it.study).length; let st = ''; if (it.ctxHtml && it.ctxHtml !== last) { st = `<div class="pstudy">${n > 1 ? `<b>Questions ${i + 1} to ${i + n} are about this study.</b>` : `<b>For question ${i + 1}</b>`}${it.ctxHtml}</div>`; } last = it.ctxHtml;
       const Q = `<div class="pq"><b>${i + 1}.</b> ${it.stem}${it.opts.map((o, j) => `<div class="po"><b>${LET[j]}</b> &nbsp;${o.t}</div>`).join('')}</div>`; return st && n === 1 ? `<div class="keep">${st}${Q}</div>` : st + Q; }).join('');
     const sheet = `<h1 class="pb">Answer sheet · ${nameOf(k)}</h1><p>Circle your answers on the answer sheet and do your working on paper. Then open Fusion, choose "I made it on paper" and add photos of the answer sheet and of your working (handwritten is fine). Click your letters yourself, or press "Send only the scan" and they are read for you.</p><div style="display:flex;gap:40px">${[0, 10, 20].map(a => `<table class="as">${Array.from({ length: 10 }, (_, i) => `<tr><td><b>${a + i + 1}</b></td>${[0, 1, 2, 3].map(j => `<td>${LET[j]}</td>`).join('')}</tr>`).join('')}</table>`).join('')}</div>`;
-    const key = `<h1 class="pb">Answers · ${nameOf(k)}</h1><p>${items.map((it, i) => `${i + 1} ${LET[it.key]}`).join(' &nbsp; ')}</p>${items.map((it, i) => `<div class="pq"><b>${i + 1}. ${LET[it.key]}</b> <span class="mut">(${P.TOPICS[it.topic]})</span><div class="sol">${it.sol}</div></div>`).join('')}`;
+    const key = `<h1 class="pb">Answers · ${nameOf(k)}</h1><p>${items.map((it, i) => `${i + 1} ${LET[it.key]}`).join(' &nbsp; ')}</p>${items.map((it, i) => `<div class="pq"><b>${i + 1}. ${LET[it.key]}</b> <span class="mut">(${P.TOPICS[it.topic]})</span><div class="sol">${neat(it.sol)}</div></div>`).join('')}`;
     return `<h1 ${w ? 'class="pb"' : ''}>${nameOf(k)}</h1><p><b>Causal Analysis Techniques</b> · 30 questions · 150 minutes · one right answer for each question · you pass with 20 right answers · you may use your calculator, the formula sheet and the tables with critical values.</p>${q}${sheet}${withKey ? key : ''}`; }).join('');
 }
 const qs = new URLSearchParams(location.search);
